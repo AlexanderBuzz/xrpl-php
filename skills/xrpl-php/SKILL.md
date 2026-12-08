@@ -166,7 +166,10 @@ $raw = $client->rawSyncRequest('POST', '', json_encode(['method' => 'server_defi
 $json = json_decode((string) $raw->getBody(), true);
 ```
 
-Lists come in pages: `account_lines`, `account_objects`, `account_offers`, `account_channels`, `account_tx`, `ledger_data`, and since rippled 3.5.0 also `account_currencies` and `noripple_check`. A result with a `marker` is incomplete; pass the marker back with the same `limit` until none comes back, and read every page from the same ledger: the first from `'validated'`, the rest from the `ledger_index` the first one reports. Repeating `'validated'` can mix two ledger versions.
+Lists come in pages. A result with a `marker` is incomplete; pass the marker back with the same `limit` until none comes back. A public server takes no `limit` below 10.
+
+- Methods that read one ledger's state - `account_lines`, `account_objects`, `account_offers`, `account_channels`, `ledger_data`, and since rippled 3.5.0 `account_currencies` and `noripple_check` - read every page from the same ledger: the first from `'validated'`, the rest from the `ledger_index` the first one reports. Repeating `'validated'` can mix two ledger versions. The loop below does that; `examples/paging.php` runs it for `account_currencies` and `noripple_check`.
+- `account_tx` pages through a range of ledgers instead. Keep `ledgerIndexMin` and `ledgerIndexMax` (-1 for the whole range the server has) the same on every page and pass only the marker; do not set `ledgerIndex`, which narrows the history to one ledger. Its result reports `ledger_index_min` and `ledger_index_max`, not `ledger_index`.
 
 ```php
 use Hardcastle\XRPL_PHP\Models\Account\AccountLinesRequest;

@@ -18,7 +18,9 @@ use Hardcastle\XRPL_PHP\Models\BaseRequest;
  *
  * Since rippled 3.5.0 the answer comes in pages: with more trust lines than
  * fit, the result carries a `marker`, and the next request passes it back
- * with the same `limit` and the same ledger until no marker is returned. Older servers ignore
+ * with the same `limit` and the same ledger until no marker is returned.
+ * A public server takes `limit` between 10 and 10,000 trust lines and
+ * defaults to 10,000. Older servers ignore
  * both and answer with everything at once.
  */
 class AccountCurrenciesRequest extends BaseRequest

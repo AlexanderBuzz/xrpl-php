@@ -13,8 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   incomplete, and the next request passes the marker back.
   `AccountCurrenciesRequest` takes `limit` and `marker`, `NorippleCheckRequest`
   takes `marker` next to its `limit`. Both are new trailing parameters, so
-  existing calls are unchanged; older servers ignore them. The agent skill
-  shows the loop and lists the methods that page.
+  existing calls are unchanged; older servers ignore them. A public server
+  takes no `limit` below 10. `examples/paging.php` pages through both on the
+  Testnet, every page from one ledger. The agent skill shows the loop, lists
+  the methods that page, and says that `account_tx` pages through a ledger
+  range instead.
 
 ### Fixed
 - **`noripple_check` through the client works.** `NorippleCheckResponse` had

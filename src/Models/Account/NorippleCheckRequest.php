@@ -19,7 +19,8 @@ use Hardcastle\XRPL_PHP\Models\BaseRequest;
  * Since rippled 3.5.0 the answer comes in pages: `limit` caps the trust-line
  * problems per page (the account's own Default Ripple problem can come on
  * top of them on the first page), and a result with a `marker` continues
- * when the next request passes that marker back, for the same ledger. Older
+ * when the next request passes that marker back, for the same ledger. A
+ * public server takes `limit` between 10 and 400 and defaults to 300. Older
  * servers ignore the marker.
  */
 class NorippleCheckRequest extends BaseRequest
