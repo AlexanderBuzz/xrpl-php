@@ -166,15 +166,24 @@ $raw = $client->rawSyncRequest('POST', '', json_encode(['method' => 'server_defi
 $json = json_decode((string) $raw->getBody(), true);
 ```
 
-Lists come in pages: `account_lines`, `account_objects`, `account_offers`, `account_channels`, `account_tx`, `ledger_data`, and since rippled 3.5.0 also `account_currencies` and `noripple_check`. A result with a `marker` is incomplete; pass the marker back with the same `limit` until none comes back.
+Lists come in pages: `account_lines`, `account_objects`, `account_offers`, `account_channels`, `account_tx`, `ledger_data`, and since rippled 3.5.0 also `account_currencies` and `noripple_check`. A result with a `marker` is incomplete; pass the marker back with the same `limit` until none comes back, and read every page from the same ledger: the first from `'validated'`, the rest from the `ledger_index` the first one reports. Repeating `'validated'` can mix two ledger versions.
 
 ```php
 use Hardcastle\XRPL_PHP\Models\Account\AccountLinesRequest;
+use Hardcastle\XRPL_PHP\Models\ErrorResponse;
 
 $lines = [];
 $marker = null;
+$ledgerIndex = 'validated';
 do {
-    $result = $client->syncRequest(new AccountLinesRequest(account: $address, limit: 200, marker: $marker))->getResult();
+    $response = $client->syncRequest(new AccountLinesRequest(
+        account: $address, ledgerIndex: $ledgerIndex, limit: 200, marker: $marker
+    ));
+    if ($response instanceof ErrorResponse) {
+        throw new RuntimeException($response->getError());
+    }
+    $result = $response->getResult();
+    $ledgerIndex = (string) $result['ledger_index'];   // every further page from this ledger
     $lines = array_merge($lines, $result['lines']);
     $marker = $result['marker'] ?? null;
 } while ($marker !== null);
