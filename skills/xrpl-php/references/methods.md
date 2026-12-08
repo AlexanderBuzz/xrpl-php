@@ -36,6 +36,8 @@ $accountData = $response->getResult()['account_data'];
 | `$ledgerHash` | `?string` | `NULL` |
 | `$ledgerIndex` | `?string` | `NULL` |
 | `$strict` | `?bool` | `NULL` |
+| `$limit` | `?int` | `NULL` |
+| `$marker` | `mixed` | `NULL` |
 
 ## AccountInfoRequest (`account_info`)
 
@@ -143,6 +145,7 @@ $accountData = $response->getResult()['account_data'];
 | `$limit` | `?int` | `NULL` |
 | `$ledgerHash` | `?string` | `NULL` |
 | `$ledgerIndex` | `?string` | `NULL` |
+| `$marker` | `mixed` | `NULL` |
 
 # Clio
 

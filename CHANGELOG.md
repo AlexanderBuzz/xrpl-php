@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)..
 
+## [Unreleased]
+
+### Added
+- **`account_currencies` and `noripple_check` page through their results.**
+  Since rippled 3.5.0 both answer in pages: a result with a `marker` is
+  incomplete, and the next request passes the marker back.
+  `AccountCurrenciesRequest` takes `limit` and `marker`, `NorippleCheckRequest`
+  takes `marker` next to its `limit`. Both are new trailing parameters, so
+  existing calls are unchanged; older servers ignore them. The agent skill
+  shows the loop and lists the methods that page.
+
+### Fixed
+- **`noripple_check` through the client works.** `NorippleCheckResponse` had
+  the request's constructor, so the client's
+  `new NorippleCheckResponse($payload)` threw a `TypeError` for every answer
+  since the class was added. It now has the constructor every response has.
+  roave/backward-compatibility-check reports the changed constructor as a
+  break; nobody could have relied on it, since the only object it built had
+  no result.
+
 ## [4.1.0] - 2026-11-24
 
 ### Added

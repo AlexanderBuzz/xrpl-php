@@ -166,6 +166,20 @@ $raw = $client->rawSyncRequest('POST', '', json_encode(['method' => 'server_defi
 $json = json_decode((string) $raw->getBody(), true);
 ```
 
+Lists come in pages: `account_lines`, `account_objects`, `account_offers`, `account_channels`, `account_tx`, `ledger_data`, and since rippled 3.5.0 also `account_currencies` and `noripple_check`. A result with a `marker` is incomplete; pass the marker back with the same `limit` until none comes back.
+
+```php
+use Hardcastle\XRPL_PHP\Models\Account\AccountLinesRequest;
+
+$lines = [];
+$marker = null;
+do {
+    $result = $client->syncRequest(new AccountLinesRequest(account: $address, limit: 200, marker: $marker))->getResult();
+    $lines = array_merge($lines, $result['lines']);
+    $marker = $result['marker'] ?? null;
+} while ($marker !== null);
+```
+
 ## 7. Signing details
 
 - `sign()` refuses a transaction that already carries `TxnSignature` or `Signers` (`ValidationException`).
