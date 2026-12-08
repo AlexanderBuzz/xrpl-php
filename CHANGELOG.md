@@ -13,11 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   incomplete, and the next request passes the marker back.
   `AccountCurrenciesRequest` takes `limit` and `marker`, `NorippleCheckRequest`
   takes `marker` next to its `limit`. Both are new trailing parameters, so
-  existing calls are unchanged; older servers ignore them. A public server
-  takes no `limit` below 10. `examples/paging.php` pages through both on the
-  Testnet, every page from one ledger. The agent skill shows the loop, lists
-  the methods that page, and says that `account_tx` pages through a ledger
-  range instead.
+  existing calls are unchanged; older servers ignore them. On a public server
+  neither takes a `limit` below 10. `examples/paging.php` pages through both
+  on the Testnet, every page from one ledger. The agent skill shows the loop,
+  lists the methods that page with their smallest `limit`, and says that
+  `account_tx` pages through a ledger range instead.
 
 ### Fixed
 - **`noripple_check` through the client works.** `NorippleCheckResponse` had
@@ -27,6 +27,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   roave/backward-compatibility-check reports the changed constructor as a
   break; nobody could have relied on it, since the only object it built had
   no result.
+- **`getTransactions()` returns the account's history.** It sent
+  `ledger_index: 'validated'` by default, and rippled reads `account_tx` with
+  a ledger index as that one ledger, so `$client->getTransactions($address)`
+  returned only the last validated ledger's transactions: on the Testnet, none
+  of an account's twelve. Without arguments it now searches every validated
+  ledger the server has, as its docblock always said; `ledgerIndexMin` and
+  `ledgerIndexMax` narrow the range, `ledgerIndex` or `ledgerHash` still pick
+  one ledger. The same default changes in `AccountReader::getTransactions()`
+  and the deprecated `Sugar\getTransactions()`. Code that passed
+  `ledgerIndexMin` or `ledgerIndexMax` got the range before and gets it now;
+  code that wants one ledger passes `ledgerIndex: 'validated'`.
+  roave/backward-compatibility-check reports the changed default as a break.
 
 ## [4.1.0] - 2026-11-24
 

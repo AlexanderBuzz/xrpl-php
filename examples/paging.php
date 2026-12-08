@@ -18,8 +18,8 @@ use Hardcastle\XRPL_PHP\Wallet\Wallet;
  * from the same ledger - the first from 'validated', the rest from the
  * ledger_index the first page reports - so the pages fit together.
  *
- * A public server takes no limit below 10, so a holder opens eleven trust
- * lines to one issuer. With limit 10, account_currencies needs two pages for
+ * On a public server neither method takes a limit below 10, so a holder
+ * opens eleven trust lines to one issuer. With limit 10, account_currencies needs two pages for
  * them, and noripple_check of the issuer as a gateway reports ten line
  * problems on the first page and one on the second; the account-level
  * Default Ripple problem comes on top, on the first page only.

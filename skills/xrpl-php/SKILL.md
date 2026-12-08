@@ -137,7 +137,7 @@ Convenience readers on the client:
 ```php
 $client->getXrpBalance($address);        // '99.999988' (XRP, not drops)
 $client->getBalances($address);          // [['currency' => 'XRP', 'value' => ...], ['currency' => 'USD', 'issuer' => ..., 'value' => ...]]
-$client->getTransactions($address);      // account_tx result
+$client->getTransactions($address);      // account_tx, every validated ledger the server has
 $client->getOrderbook($takerGets, $takerPays);
 $client->getFeeXrp();                    // current fee in XRP, cushioned
 $client->getLedgerIndex();
@@ -166,10 +166,10 @@ $raw = $client->rawSyncRequest('POST', '', json_encode(['method' => 'server_defi
 $json = json_decode((string) $raw->getBody(), true);
 ```
 
-Lists come in pages. A result with a `marker` is incomplete; pass the marker back with the same `limit` until none comes back. A public server takes no `limit` below 10.
+Lists come in pages. A result with a `marker` is incomplete; pass the marker back with the same `limit` until none comes back. On a public server the `account_*` methods and `noripple_check` raise a `limit` below 10 to 10; `book_offers` takes 1 and up, `ledger_data` any value up to its page size.
 
 - Methods that read one ledger's state - `account_lines`, `account_objects`, `account_offers`, `account_channels`, `ledger_data`, and since rippled 3.5.0 `account_currencies` and `noripple_check` - read every page from the same ledger: the first from `'validated'`, the rest from the `ledger_index` the first one reports. Repeating `'validated'` can mix two ledger versions. The loop below does that; `examples/paging.php` runs it for `account_currencies` and `noripple_check`.
-- `account_tx` pages through a range of ledgers instead. Keep `ledgerIndexMin` and `ledgerIndexMax` (-1 for the whole range the server has) the same on every page and pass only the marker; do not set `ledgerIndex`, which narrows the history to one ledger. Its result reports `ledger_index_min` and `ledger_index_max`, not `ledger_index`.
+- `account_tx` pages through a range of ledgers instead. Keep `ledgerIndexMin` and `ledgerIndexMax` (-1 for the whole range the server has) the same on every page and pass only the marker; do not set `ledgerIndex`, which narrows the history to one ledger. Its result reports `ledger_index_min` and `ledger_index_max`, not `ledger_index`. `$client->getTransactions()` pages this way and by default searches every validated ledger the server has; 4.1.0 and earlier defaulted to `ledgerIndex: 'validated'` and found only that one ledger's transactions, so pass `ledgerIndex: null` there.
 
 ```php
 use Hardcastle\XRPL_PHP\Models\Account\AccountLinesRequest;

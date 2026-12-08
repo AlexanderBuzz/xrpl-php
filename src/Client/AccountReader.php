@@ -122,6 +122,11 @@ class AccountReader
     /**
      * The transaction history of an account, following the result marker.
      *
+     * account_tx searches a range of ledgers. Without arguments that is every
+     * validated ledger the server has; $ledgerIndexMin and $ledgerIndexMax
+     * narrow the range, and $ledgerIndex or $ledgerHash restrict it to that
+     * one ledger. Each page keeps the same arguments and passes the marker.
+     *
      * @throws Exception
      */
     public function getTransactions(
@@ -129,7 +134,7 @@ class AccountReader
         ?int $ledgerIndexMin = null,
         ?int $ledgerIndexMax = null,
         ?string $ledgerHash = null,
-        ?string $ledgerIndex = 'validated',
+        ?string $ledgerIndex = null,
         ?bool $binary = null,
         ?bool $forward = null,
         ?int $limit = null,
