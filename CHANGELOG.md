@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)..
 
+## [Unreleased]
+
+### Changed
+- **The XChainBridge models are deprecated.** rippled 3.5.0 marks the
+  XChainBridge amendment (XLS-38) and `fixXChainRewardRounding` obsolete:
+  servers no longer vote for them, and neither was ever enabled on Mainnet.
+  The eight `XChain*` transaction models and `XChainModifyBridgeFlags` carry
+  `@deprecated` and go in the next major release. The codec keeps the
+  `XChainBridge` type and the definitions keep the XChain transactions, so a
+  blob from a network that has them still decodes. The generated skill
+  references show the deprecation next to each class.
+
 ## [4.1.0] - 2026-11-24
 
 ### Added
