@@ -18,16 +18,4 @@ use Hardcastle\XRPL_PHP\Models\BaseResponse;
  */
 class NorippleCheckResponse extends BaseResponse
 {
-    protected string $command = "noripple_check";
-
-    public function __construct(
-        protected string $account,
-        protected string $role,
-        protected ?bool $transactions = null,
-        protected ?int $limit = null,
-        protected ?string $ledgerHash = null,
-        protected ?string $ledgerIndex = null
-    ) {}
-
-
 }

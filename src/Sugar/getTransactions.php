@@ -30,7 +30,7 @@ if (! function_exists('Hardcastle\XRPL_PHP\Sugar\getTransactions')) {
         ?int $ledgerIndexMin = null,
         ?int $ledgerIndexMax = null,
         ?string $ledgerHash = null,
-        ?string $ledgerIndex = 'validated',
+        ?string $ledgerIndex = null,
         ?bool $binary = null,
         ?bool $forward = null,
         ?int $limit = null,

@@ -412,7 +412,11 @@ class JsonRpcClient
     }
     /**
      * The transaction history of an account, newest first unless $forward is set.
-     * Pages through the ledger the same way getBalances() does.
+     *
+     * Follows the marker until the history is complete or $limit is reached.
+     * Without arguments it searches every validated ledger the server has;
+     * $ledgerIndexMin and $ledgerIndexMax narrow the range, and $ledgerIndex or
+     * $ledgerHash restrict it to that one ledger.
      *
      * @param string $address
      * @param int|null $ledgerIndexMin
@@ -431,7 +435,7 @@ class JsonRpcClient
         ?int $ledgerIndexMin = null,
         ?int $ledgerIndexMax = null,
         ?string $ledgerHash = null,
-        ?string $ledgerIndex = 'validated',
+        ?string $ledgerIndex = null,
         ?bool $binary = null,
         ?bool $forward = null,
         ?int $limit = null,
