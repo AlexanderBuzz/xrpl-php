@@ -65,6 +65,7 @@ php examples/custom-currency-codes.php // Currency codes beyond the three charac
 php examples/payment-with-destination-tag.php
 php examples/payment-channel.php // Open a channel, sign and verify claims offline, redeem and close
 php examples/xrp-balance.php
+php examples/paging.php // Page through account_currencies and noripple_check from one ledger
 php examples/provoke-error.php // What an error response looks like
 ```
 
