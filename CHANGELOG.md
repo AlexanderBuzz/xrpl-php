@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `marker` on `AccountCurrenciesRequest` and `NorippleCheckRequest`, `limit` on `AccountCurrenciesRequest`; `examples/paging.php` pages through both.
 
 ### Changed
+- Definitions follow rippled 3.5.0; new flag classes `ConfidentialMPTHolderKeyUpdateFlags`, `LoanBrokerSetFlags` and `LoanBrokerFlags`; `EscrowCreate` and `EscrowFinish` carry the SmartEscrow fields.
 - The `XChain*` transaction models and `XChainModifyBridgeFlags` are deprecated and go in the next major release.
 - `getTransactions()` defaults to `ledgerIndex: null`, the whole history; pass `ledgerIndex: 'validated'` for one ledger.
 - `NorippleCheckResponse` takes the response payload like every response, so `noripple_check` works through the client.

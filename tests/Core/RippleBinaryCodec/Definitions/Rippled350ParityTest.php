@@ -10,16 +10,18 @@ use Hardcastle\XRPL_PHP\Core\RippleBinaryCodec\Definitions\Definitions;
 use Hardcastle\XRPL_PHP\Core\RippleBinaryCodec\Definitions\FieldHeader;
 
 /**
- * The bundled definitions.json has to be rippled 3.4.0.
+ * The bundled definitions.json has to be rippled 3.5.0.
  *
- * The file is what a 3.4.0 node reports through server_definitions, taken
- * verbatim, with the node's digest in "hash". The counts and the digest pin
- * the whole inventory; the named entries are the ones recent releases added,
- * renamed or dropped, so a regression names the culprit. The default instance
- * is the bundled file and nothing else; one check reads the file directly to
- * say so.
+ * The file is what a node reports through server_definitions, taken
+ * verbatim, with the node's digest in "hash". It came from a Testnet node
+ * running 3.5.0-rc6; every field (type and nth), transaction type, ledger
+ * entry type and result code, and the new flag tables, match the protocol
+ * macros of the 3.5.0 tag. The counts and the digest pin the whole
+ * inventory; the named entries are the ones recent releases added, renamed
+ * or dropped, so a regression names the culprit. The default instance is the
+ * bundled file and nothing else; one check reads the file directly to say so.
  */
-final class Rippled340ParityTest extends TestCase
+final class Rippled350ParityTest extends TestCase
 {
     private const ACCOUNT = 'rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe';
 
@@ -31,32 +33,33 @@ final class Rippled340ParityTest extends TestCase
         . '/../../../../src/Core/RippleBinaryCodec/Definitions/definitions.json';
 
     /**
-     * The digest s1.ripple.com reported for its definitions on 2026-09-24,
-     * running rippled 3.4.0.
+     * The digest s.altnet.rippletest.net reported for its definitions on
+     * 2026-12-09, running rippled 3.5.0-rc6.
      */
-    private const RIPPLED_3_4_0_HASH = '1EA05B0FC11101F7C500BD0DAC794A8BC746A7FBA6250B75489603EB820E0FF5';
+    private const RIPPLED_3_5_0_HASH = 'E4538EC5BCAC8A5811C7DB7311A426E108C6545E7481652DE8F2A8FDC7425191';
 
     private static function bundled(): array
     {
         return json_decode((string) file_get_contents(self::DEFINITIONS_PATH), true, 512, JSON_THROW_ON_ERROR);
     }
 
-    public function testInventoryMatchesRippled340(): void
+    public function testInventoryMatchesRippled350(): void
     {
         $raw = self::bundled();
 
-        $this->assertSame(self::RIPPLED_3_4_0_HASH, $raw['hash']);
+        $this->assertSame(self::RIPPLED_3_5_0_HASH, $raw['hash']);
         $this->assertCount(31, $raw['TYPES']);
-        $this->assertCount(32, $raw['LEDGER_ENTRY_TYPES']);
-        $this->assertCount(83, $raw['TRANSACTION_TYPES']);
-        $this->assertCount(195, $raw['TRANSACTION_RESULTS']);
-        $this->assertCount(357, $raw['FIELDS']);
-        $this->assertCount(83, $raw['TRANSACTION_FORMATS'], 'the 82 real types plus "common"; Invalid has no format');
-        $this->assertCount(32, $raw['LEDGER_ENTRY_FORMATS']);
+        $this->assertCount(33, $raw['LEDGER_ENTRY_TYPES']);
+        $this->assertCount(87, $raw['TRANSACTION_TYPES']);
+        $this->assertCount(203, $raw['TRANSACTION_RESULTS']);
+        $this->assertCount(376, $raw['FIELDS']);
+        $this->assertCount(87, $raw['TRANSACTION_FORMATS'], 'the 86 real types plus "common"; Invalid has no format');
+        $this->assertCount(33, $raw['LEDGER_ENTRY_FORMATS']);
     }
 
     /**
-     * Ledger entries, transaction types and result codes added in 3.3.0.
+     * Ledger entries, transaction types and result codes added in 3.3.0 and
+     * 3.5.0.
      */
     public static function newOrdinalProvider(): array
     {
@@ -75,6 +78,19 @@ final class Rippled340ParityTest extends TestCase
             'terNO_PERMISSION' => ['TransactionResult', 'terNO_PERMISSION', -83],
             'tecBAD_PROOF' => ['TransactionResult', 'tecBAD_PROOF', 199],
             'tecNO_SPONSOR_PERMISSION' => ['TransactionResult', 'tecNO_SPONSOR_PERMISSION', 200],
+            'TransactionProposal ledger entry (3.5.0)' => ['LedgerEntryType', 'TransactionProposal', 145],
+            'ConfidentialMPTMirrorUpdate (3.5.0)' => ['TransactionType', 'ConfidentialMPTMirrorUpdate', 92],
+            'ConfidentialMPTHolderKeyUpdate (3.5.0)' => ['TransactionType', 'ConfidentialMPTHolderKeyUpdate', 93],
+            'TransactionProposalCancel (3.5.0)' => ['TransactionType', 'TransactionProposalCancel', 94],
+            'TransactionProposalCreate (3.5.0)' => ['TransactionType', 'TransactionProposalCreate', 95],
+            'temINVALID_BYTECODE (3.5.0)' => ['TransactionResult', 'temINVALID_BYTECODE', -247],
+            'tefNO_BYTECODE (3.5.0)' => ['TransactionResult', 'tefNO_BYTECODE', -175],
+            'tefBYTECODE_NOT_INCLUDED (3.5.0)' => ['TransactionResult', 'tefBYTECODE_NOT_INCLUDED', -174],
+            'tefTEMP_DISABLED (3.5.0)' => ['TransactionResult', 'tefTEMP_DISABLED', -173],
+            'tefEXCEEDS_LIMIT (3.5.0)' => ['TransactionResult', 'tefEXCEEDS_LIMIT', -172],
+            'terTICKET_RESERVED (3.5.0)' => ['TransactionResult', 'terTICKET_RESERVED', -82],
+            'tecOUT_OF_GAS (3.5.0)' => ['TransactionResult', 'tecOUT_OF_GAS', 201],
+            'tecBYTECODE_REJECTED (3.5.0)' => ['TransactionResult', 'tecBYTECODE_REJECTED', 202],
         ];
     }
 
@@ -88,8 +104,9 @@ final class Rippled340ParityTest extends TestCase
     }
 
     /**
-     * Fields added in 3.3.0 and 3.4.0, one per type they introduce to, plus
-     * the rename.
+     * Fields added in 3.3.0, 3.4.0 and 3.5.0, one per type they introduce
+     * to, plus the rename and the four key epochs, which ripple-binary-codec
+     * carried before any release had them.
      */
     public static function newFieldProvider(): array
     {
@@ -108,6 +125,17 @@ final class Rippled340ParityTest extends TestCase
             'LEVersion (3.4.0)' => ['LEVersion', 'UInt8', 6],
             'ContractResult (3.4.0)' => ['ContractResult', 'UInt8', 21],
             'VaultKind (3.4.0)' => ['VaultKind', 'UInt8', 22],
+            'IssuerKeyEpoch (3.5.0)' => ['IssuerKeyEpoch', 'UInt32', 77],
+            'AuditorKeyEpoch (3.5.0)' => ['AuditorKeyEpoch', 'UInt32', 78],
+            'IssuerKeyMirrorEpoch (3.5.0)' => ['IssuerKeyMirrorEpoch', 'UInt32', 79],
+            'AuditorKeyMirrorEpoch (3.5.0)' => ['AuditorKeyMirrorEpoch', 'UInt32', 80],
+            'Gas (3.5.0)' => ['Gas', 'UInt32', 84],
+            'ProposalID (3.5.0)' => ['ProposalID', 'Hash256', 42],
+            'Bytecode (3.5.0)' => ['Bytecode', 'Blob', 47],
+            'SigningFor (3.5.0)' => ['SigningFor', 'AccountID', 32],
+            'YieldUnrealized (3.5.0)' => ['YieldUnrealized', 'Number', 18],
+            'VMReturnCode (3.5.0)' => ['VMReturnCode', 'Int32', 3],
+            'ProposedTransaction (3.5.0)' => ['ProposedTransaction', 'STObject', 39],
         ];
     }
 
@@ -122,30 +150,6 @@ final class Rippled340ParityTest extends TestCase
             $definitions->getFieldHeaderFromName($name)
         );
         $this->assertEquals($name, $definitions->getFieldNameFromHeader(new FieldHeader($typeCode, $nth)));
-    }
-
-    /**
-     * The fields ripple-binary-codec's main branch has beyond rippled 3.4.0.
-     * A field that exists only on the rippled development branch can still be
-     * renumbered before it ships, and nothing a 3.4.0 node sends carries it.
-     */
-    public static function beyond340Provider(): array
-    {
-        return [
-            'IssuerKeyEpoch' => ['IssuerKeyEpoch'],
-            'AuditorKeyEpoch' => ['AuditorKeyEpoch'],
-            'IssuerKeyMirrorEpoch' => ['IssuerKeyMirrorEpoch'],
-            'AuditorKeyMirrorEpoch' => ['AuditorKeyMirrorEpoch'],
-        ];
-    }
-
-    #[DataProvider('beyond340Provider')]
-    public function testNoFieldBeyond340(string $name): void
-    {
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage("Field {$name} not found");
-
-        Definitions::getInstance()->getFieldHeaderFromName($name);
     }
 
     /**
@@ -186,8 +190,8 @@ final class Rippled340ParityTest extends TestCase
     }
 
     /**
-     * rippled keeps the value 198 reserved but no 3.4.0 node reports the
-     * code; it is gone from the XRP Ledger file.
+     * rippled keeps the value 198 reserved in TER.h, but no node since 3.4.0
+     * reports the code; it is gone from the XRP Ledger file.
      */
     public function testDeprecatedDelegateCodeIsGone(): void
     {
@@ -197,7 +201,7 @@ final class Rippled340ParityTest extends TestCase
     /**
      * The types without a fixture in ripple-binary-codec, built by hand from
      * transactions.macro and ledger_entries.macro, plus the 3.4.0 fields on
-     * the vault.
+     * the vault and the 3.5.0 fields on the escrow.
      */
     public static function roundtripProvider(): array
     {
@@ -205,6 +209,15 @@ final class Rippled340ParityTest extends TestCase
             'Account' => self::ACCOUNT,
             'Fee' => '12',
             'Sequence' => 1,
+            'SigningPubKey' => '',
+        ];
+        $proposed = [
+            'TransactionType' => 'Payment',
+            'Account' => self::ACCOUNT,
+            'Destination' => self::OTHER_ACCOUNT,
+            'Amount' => '1000',
+            'Fee' => '12',
+            'Sequence' => 2,
             'SigningPubKey' => '',
         ];
 
@@ -247,6 +260,46 @@ final class Rippled340ParityTest extends TestCase
                 'MPTokenIssuanceID' => '000004C463C52827307480341125DA0577DEFC38405B0E3E',
                 'IssuerEncryptionKey' => '02' . self::HASH,
                 'AuditorEncryptionKey' => '03' . self::HASH,
+            ]],
+            'TransactionProposalCreate (3.5.0)' => [$common + [
+                'TransactionType' => 'TransactionProposalCreate',
+                'ProposedTransaction' => $proposed,
+                'Expiration' => 800000000,
+            ]],
+            'TransactionProposalCancel (3.5.0)' => [$common + [
+                'TransactionType' => 'TransactionProposalCancel',
+                'ProposalID' => self::HASH,
+            ]],
+            'TransactionProposal ledger entry (3.5.0)' => [[
+                'LedgerEntryType' => 'TransactionProposal',
+                'Flags' => 0,
+                'PreviousTxnID' => self::HASH,
+                'PreviousTxnLgrSeq' => 100,
+                'Owner' => self::ACCOUNT,
+                'ProposedTransaction' => $proposed,
+                'Expiration' => 800000000,
+                'OwnerNode' => '0000000000000000',
+            ]],
+            'ConfidentialMPTHolderKeyUpdate (3.5.0)' => [$common + [
+                'TransactionType' => 'ConfidentialMPTHolderKeyUpdate',
+                'Flags' => 0x00010000,
+                'MPTokenIssuanceID' => '000004C463C52827307480341125DA0577DEFC38405B0E3E',
+                'HolderEncryptionKey' => '02' . self::HASH,
+                'ZKProof' => 'ABCD',
+            ]],
+            'EscrowCreate with the 3.5.0 fields' => [$common + [
+                'TransactionType' => 'EscrowCreate',
+                'Destination' => self::OTHER_ACCOUNT,
+                'Amount' => '1000',
+                'FinishAfter' => 800000000,
+                'Bytecode' => '0061736D01000000',
+                'Data' => 'ABCD',
+            ]],
+            'EscrowFinish with the 3.5.0 field' => [$common + [
+                'TransactionType' => 'EscrowFinish',
+                'Owner' => self::OTHER_ACCOUNT,
+                'OfferSequence' => 7,
+                'Gas' => 100000,
             ]],
         ];
     }

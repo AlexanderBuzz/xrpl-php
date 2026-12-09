@@ -42,13 +42,13 @@ Diff base: `{{BASE}}`. Compute the branch's own diff (`git log --first-parent {{
 
 **Other networks and injected definitions** (`src/Core/RippleBinaryCodec/Definitions/**`)
 The codec, `Wallet`, `HashLedger` and `JsonRpcClient` take a `Definitions` instance; a network that is not the XRP Ledger supplies its own through `Definitions::fromFile()` or `fromArray()`. The rules, whatever the network:
-- Entries of another network never enter the bundled `definitions.json`, and nothing is merged into the default instance: it is the file and nothing else (`Rippled340ParityTest::testTheDefaultInstanceIsTheBundledFileAlone`). The reverse lookups are built first-definition-wins, so within one set the name listed first decodes a shared ordinal.
+- Entries of another network never enter the bundled `definitions.json`, and nothing is merged into the default instance: it is the file and nothing else (`Rippled350ParityTest::testTheDefaultInstanceIsTheBundledFileAlone`). The reverse lookups are built first-definition-wins, so within one set the name listed first decodes a shared ordinal.
 - An injected set has to travel through the whole path: nested objects and arrays, `encodeForSigning`, multisigning, `HashLedger::hashSignedTx()`, the client's autofill and submit. A code path that falls back to `Definitions::getInstance()` where an instance was handed in encodes with the wrong network, silently. `InjectableDefinitionsTest` covers the known paths; a new path that takes or produces bytes needs a case.
 - An injected set must never mutate the shared default instance; one process talks to two networks at once.
 - Concrete case, and the one that has bitten this code: Xahau. It reuses ordinals 45–49 for `URIToken*` where the XRP Ledger has `XChain*` and `DIDSet`, and puts `MPTokenIssuanceCreate` at 63 where the XRP Ledger has 54. Until 3.0.0 its definitions were merged into this library's and a leftover `HookOn` in the bundled file shadowed Xahau's until 2.6.0. Since 3.0.0 Xahau is `hardcastle/xahau-php`, an injected set built on exactly the rules above; `InjectableDefinitionsTest` is what guards them here. A change that reintroduces a Xahau name, ordinal or merge step into this package is a blocker.
 
 **Intentional, do not flag**
-- `tecNO_DELEGATE_PERMISSION` absent, `MutableFlags` absent, the four `*KeyEpoch` fields absent: all on purpose, guarded by `Rippled340ParityTest`.
+- `tecNO_DELEGATE_PERMISSION` absent and `MutableFlags` absent: both on purpose, guarded by `Rippled350ParityTest`. The four `*KeyEpoch` fields are present since 3.5.0, at nth 77 to 80.
 - The Sugar functions are deprecated but kept; `xrpToDrops`/`dropsToXrp` stay.
 - `xrpToDrops()` throws on more than six decimals rather than rounding.
 - `GRANULAR_PERMISSIONS` is a constant in `Definitions`, not a definitions.json section.

@@ -27,5 +27,7 @@ class EscrowFinish extends BaseTransaction
         'Condition' => Blob::class,
         'Fulfillment' => Blob::class,
         'CredentialIDs' => Vector256::class,
+        // SmartEscrow, which rippled 3.5.0 does not support yet
+        'Gas' => UnsignedInt32::class,
     ];
 }

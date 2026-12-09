@@ -7,7 +7,7 @@ current_menu: flags
 # Flags
 
 Transactions and ledger entries carry a `Flags` field, a 32 bit integer whose
-bits mean different things per type. The SDK provides every flag rippled 3.4.0
+bits mean different things per type. The SDK provides every flag rippled 3.5.0
 knows as a constant, under the names rippled and xrpl.js use, so you never
 have to look a number up.
 
@@ -38,8 +38,9 @@ $payment = [
 and `tfInnerBatchTxn`.
 
 The available classes: `AccountSetFlags`, `AMMClawbackFlags`,
-`AMMDepositFlags`, `AMMWithdrawFlags`, `BatchFlags`, `EnableAmendmentFlags`,
-`GlobalFlags`, `LoanManageFlags`, `LoanPayFlags`, `LoanSetFlags`,
+`AMMDepositFlags`, `AMMWithdrawFlags`, `BatchFlags`,
+`ConfidentialMPTHolderKeyUpdateFlags`, `EnableAmendmentFlags`, `GlobalFlags`,
+`LoanBrokerSetFlags`, `LoanManageFlags`, `LoanPayFlags`, `LoanSetFlags`,
 `MPTokenAuthorizeFlags`, `MPTokenIssuanceCreateFlags`,
 `MPTokenIssuanceSetFlags`, `NFTokenCreateOfferFlags`, `NFTokenMintFlags`,
 `OfferCreateFlags`, `PaymentChannelClaimFlags`, `PaymentFlags`,
@@ -65,9 +66,9 @@ $tx = [
 
 Objects read from the ledger carry `lsf` flags. One class per entry type in
 `Hardcastle\XRPL_PHP\Models\Ledger\Flags`: `AccountRootFlags`,
-`CredentialFlags`, `DirectoryNodeFlags`, `LoanFlags`, `MPTokenFlags`,
-`MPTokenIssuanceFlags`, `NFTokenOfferFlags`, `OfferFlags`, `RippleStateFlags`,
-`SignerListFlags`, `SponsorshipFlags`, `VaultFlags`.
+`CredentialFlags`, `DirectoryNodeFlags`, `LoanBrokerFlags`, `LoanFlags`,
+`MPTokenFlags`, `MPTokenIssuanceFlags`, `NFTokenOfferFlags`, `OfferFlags`,
+`RippleStateFlags`, `SignerListFlags`, `SponsorshipFlags`, `VaultFlags`.
 
 ### Reading flags
 
@@ -85,7 +86,7 @@ AccountRootFlags::all();                        // ['lsfPasswordSpent' => 65536,
 
 ### Where the values come from
 
-`definitions.json` carries the flag tables of rippled 3.4.0
+`definitions.json` carries the flag tables of rippled 3.5.0
 (`TRANSACTION_FLAGS`, `ACCOUNT_SET_FLAGS`, `LEDGER_ENTRY_FLAGS`), verified
 against `TxFlags.h` and `LedgerFormats.h`. The constants are checked against
 those tables in the test suite, and `Definitions` exposes them at runtime

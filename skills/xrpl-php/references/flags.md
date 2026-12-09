@@ -1,6 +1,6 @@
 # Flag constants
 
-Generated from the flag classes. Values are those of rippled 3.4.0. Transaction flags are combined with `|` into the `Flags` field; `AccountSetAsfFlags` values go one at a time into `SetFlag` or `ClearFlag`; ledger entry flags are read from the `Flags` of an object the ledger returned. Every class has `has($flags, $flag)`, `parse($flags)` (names of the flags set) and `all()`.
+Generated from the flag classes. Values are those of rippled 3.5.0. Transaction flags are combined with `|` into the `Flags` field; `AccountSetAsfFlags` values go one at a time into `SetFlag` or `ClearFlag`; ledger entry flags are read from the `Flags` of an object the ledger returned. Every class has `has($flags, $flag)`, `parse($flags)` (names of the flags set) and `all()`.
 
 ```php
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\OfferCreateFlags;
@@ -95,6 +95,16 @@ AccountRootFlags::parse($accountData['Flags']); // ['lsfRequireDestTag', ...]
 | `tfUntilFailure` | `0x00040000` | Apply the inner transactions in order until the first one fails. |
 | `tfIndependent` | `0x00080000` | Apply every inner transaction, whatever the others do. |
 
+## ConfidentialMPTHolderKeyUpdateFlags
+
+`Hardcastle\XRPL_PHP\Models\Transaction\Flags\ConfidentialMPTHolderKeyUpdateFlags`
+
+| Constant | Value | |
+|---|---|---|
+| `tfHolderKeyRotation` | `0x00010000` | Re-encrypt the confidential balances under a new holder key. |
+| `tfHolderKeyRecovery` | `0x00020000` | Register a new key for the issuer to complete a recovery with. |
+| `tfCancelRecovery` | `0x00040000` | Withdraw a pending recovery key. |
+
 ## EnableAmendmentFlags
 
 `Hardcastle\XRPL_PHP\Models\Transaction\Flags\EnableAmendmentFlags`
@@ -112,6 +122,14 @@ AccountRootFlags::parse($accountData['Flags']); // ['lsfRequireDestTag', ...]
 |---|---|---|
 | `tfInnerBatchTxn` | `0x40000000` | Marks an inner transaction of a Batch: no fee, no signature of its own, never submitted alone. autofill() sets it on a Batch's RawTransactions. |
 | `tfFullyCanonicalSig` | `0x80000000` | Require a fully canonical signature. A no-op since the RequireFullyCanonicalSig amendment, kept for compatibility. |
+
+## LoanBrokerSetFlags
+
+`Hardcastle\XRPL_PHP\Models\Transaction\Flags\LoanBrokerSetFlags`
+
+| Constant | Value | |
+|---|---|---|
+| `tfLoanBrokerPrivate` | `0x00010000` | Create the broker as private; an existing broker rejects it (temINVALID). |
 
 ## LoanManageFlags
 
@@ -325,6 +343,14 @@ AccountRootFlags::parse($accountData['Flags']); // ['lsfRequireDestTag', ...]
 |---|---|---|
 | `lsfNFTokenBuyOffers` | `0x00000001` | The directory holds buy offers for an NFToken. |
 | `lsfNFTokenSellOffers` | `0x00000002` | The directory holds sell offers for an NFToken. |
+
+## LoanBrokerFlags
+
+`Hardcastle\XRPL_PHP\Models\Ledger\Flags\LoanBrokerFlags`
+
+| Constant | Value | |
+|---|---|---|
+| `lsfLoanBrokerPrivate` | `0x00010000` | The loan broker is private. |
 
 ## LoanFlags
 
