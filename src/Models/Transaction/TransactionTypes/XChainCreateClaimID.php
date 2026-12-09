@@ -17,6 +17,10 @@ use Hardcastle\XRPL_PHP\Core\RippleBinaryCodec\Types\XchainBridge;
 /**
  * XChainCreateClaimID transaction
  * https://xrpl.org/xchaincreateclaimid.html
+ *
+ * @deprecated XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers
+ *   no longer vote for it, and it was never enabled on Mainnet. This model
+ *   goes in the next major release; the codec keeps decoding the XChain types.
  */
 class XChainCreateClaimID extends BaseTransaction
 {

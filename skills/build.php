@@ -51,6 +51,21 @@ function shortName(string $name): string
 }
 
 /**
+ * The text of a class's @deprecated tag, on one line, or null without one.
+ *
+ * @param class-string $class
+ */
+function deprecationOf(string $class): ?string
+{
+    $doc = (string) (new ReflectionClass($class))->getDocComment();
+    if (!preg_match('/@deprecated\s+(.*?)\s*(?=\n\s*\*\s*@|\*\/)/s', $doc, $match)) {
+        return null;
+    }
+
+    return trim((string) preg_replace('/\s*\n\s*\*\s*/', ' ', $match[1]));
+}
+
+/**
  * A property map's value as the codec class it names, short.
  */
 function typeName(mixed $typeClass): string
@@ -156,6 +171,10 @@ function transactions(): string
             $required[$field['name']] = $optionality[$field['optionality']] ?? '';
         }
         $out .= "\n## {$type}\n\n`{$class}`\n\n";
+        $deprecated = deprecationOf($class);
+        if ($deprecated !== null) {
+            $out .= "**Deprecated.** {$deprecated}\n\n";
+        }
         if ($properties === []) {
             $out .= "No fields beyond the common ones.\n";
             continue;
@@ -202,7 +221,12 @@ function flags(): string
         $out .= "\n# {$title}\n";
         foreach (classesIn($directory, $namespace) as $class) {
             $reflection = new ReflectionClass($class);
-            $out .= "\n## " . $reflection->getShortName() . "\n\n`{$class}`\n\n| Constant | Value | |\n|---|---|---|\n";
+            $out .= "\n## " . $reflection->getShortName() . "\n\n`{$class}`\n\n";
+            $deprecated = deprecationOf($class);
+            if ($deprecated !== null) {
+                $out .= "**Deprecated.** {$deprecated}\n\n";
+            }
+            $out .= "| Constant | Value | |\n|---|---|---|\n";
             foreach ($reflection->getReflectionConstants() as $constant) {
                 $doc = $constant->getDocComment();
                 $description = $doc === false ? '' : trim(preg_replace('/^\/\*\*\s*|\s*\*\/$/', '', $doc) ?? '');

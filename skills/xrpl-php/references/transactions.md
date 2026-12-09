@@ -547,6 +547,8 @@ No fields beyond the common ones.
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainAccountCreateCommit`
 
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
+
 | Field | Type | |
 |---|---|---|
 | `XChainBridge` | `XchainBridge` | required |
@@ -557,6 +559,8 @@ No fields beyond the common ones.
 ## XChainAddAccountCreateAttestation
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainAddAccountCreateAttestation`
+
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
 
 | Field | Type | |
 |---|---|---|
@@ -576,6 +580,8 @@ No fields beyond the common ones.
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainAddClaimAttestation`
 
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
+
 | Field | Type | |
 |---|---|---|
 | `XChainBridge` | `XchainBridge` | required |
@@ -593,6 +599,8 @@ No fields beyond the common ones.
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainClaim`
 
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
+
 | Field | Type | |
 |---|---|---|
 | `XChainBridge` | `XchainBridge` | required |
@@ -605,6 +613,8 @@ No fields beyond the common ones.
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainCommit`
 
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
+
 | Field | Type | |
 |---|---|---|
 | `XChainBridge` | `XchainBridge` | required |
@@ -616,6 +626,8 @@ No fields beyond the common ones.
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainCreateBridge`
 
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
+
 | Field | Type | |
 |---|---|---|
 | `XChainBridge` | `XchainBridge` | required |
@@ -626,6 +638,8 @@ No fields beyond the common ones.
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainCreateClaimID`
 
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
+
 | Field | Type | |
 |---|---|---|
 | `XChainBridge` | `XchainBridge` | required |
@@ -635,6 +649,8 @@ No fields beyond the common ones.
 ## XChainModifyBridge
 
 `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\XChainModifyBridge`
+
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0: servers no longer vote for it, and it was never enabled on Mainnet. This model goes in the next major release; the codec keeps decoding the XChain types.
 
 | Field | Type | |
 |---|---|---|

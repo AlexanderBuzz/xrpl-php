@@ -17,6 +17,9 @@ use Hardcastle\XRPL_PHP\Models\Common\FlagSet;
  *
  * Values are those of rippled 3.4.0 (TxFlags.h); combine them with |.
  * https://xrpl.org/xchainmodifybridge.html
+ *
+ * @deprecated XChainBridge (XLS-38) is obsolete since rippled 3.5.0; this
+ *   class goes in the next major release, together with the XChain models.
  */
 final class XChainModifyBridgeFlags
 {

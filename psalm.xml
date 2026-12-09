@@ -43,5 +43,16 @@
             ^8.2. Adding it would be dead decoration on the version CI builds.
         -->
         <MissingOverrideAttribute errorLevel="suppress" />
+
+        <!--
+            Deprecated classes stay tested until a major release removes them
+            (the XChain models since rippled 3.5.0). Code under src/ still may
+            not use them.
+        -->
+        <DeprecatedClass>
+            <errorLevel type="suppress">
+                <directory name="tests" />
+            </errorLevel>
+        </DeprecatedClass>
     </issueHandlers>
 </psalm>

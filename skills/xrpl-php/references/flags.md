@@ -279,6 +279,8 @@ AccountRootFlags::parse($accountData['Flags']); // ['lsfRequireDestTag', ...]
 
 `Hardcastle\XRPL_PHP\Models\Transaction\Flags\XChainModifyBridgeFlags`
 
+**Deprecated.** XChainBridge (XLS-38) is obsolete since rippled 3.5.0; this class goes in the next major release, together with the XChain models.
+
 | Constant | Value | |
 |---|---|---|
 | `tfClearAccountCreateAmount` | `0x00010000` | Clear the bridge's MinAccountCreateAmount. |

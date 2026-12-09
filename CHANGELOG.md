@@ -19,6 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lists the methods that page with their smallest `limit`, and says that
   `account_tx` pages through a ledger range instead.
 
+### Changed
+- **The XChainBridge models are deprecated.** rippled 3.5.0 marks the
+  XChainBridge amendment (XLS-38) and `fixXChainRewardRounding` obsolete:
+  servers no longer vote for them, and neither was ever enabled on Mainnet.
+  The eight `XChain*` transaction models and `XChainModifyBridgeFlags` carry
+  `@deprecated` and go in the next major release. The codec keeps the
+  `XChainBridge` type and the definitions keep the XChain transactions, so a
+  blob from a network that has them still decodes. The generated skill
+  references show the deprecation next to each class.
+
 ### Fixed
 - **`noripple_check` through the client works.** `NorippleCheckResponse` had
   the request's constructor, so the client's
