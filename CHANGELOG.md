@@ -8,56 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **`account_currencies` and `noripple_check` page through their results.**
-  Since rippled 3.5.0 both answer in pages: a result with a `marker` is
-  incomplete, and the next request passes the marker back.
-  `AccountCurrenciesRequest` takes `limit` and `marker`, `NorippleCheckRequest`
-  takes `marker` next to its `limit`. Both are new trailing parameters, so
-  existing calls are unchanged; older servers ignore them. On a public server
-  neither takes a `limit` below 10. `examples/paging.php` pages through both
-  on the Testnet, every page from one ledger. The agent skill shows the loop,
-  lists the methods that page with their smallest `limit`, and says that
-  `account_tx` pages through a ledger range instead.
+- `marker` on `AccountCurrenciesRequest` and `NorippleCheckRequest`, `limit` on `AccountCurrenciesRequest`; `examples/paging.php` pages through both.
 
 ### Changed
-- **The XChainBridge models are deprecated.** rippled 3.5.0 marks the
-  XChainBridge amendment (XLS-38) and `fixXChainRewardRounding` obsolete:
-  servers no longer vote for them, and neither was ever enabled on Mainnet.
-  The eight `XChain*` transaction models and `XChainModifyBridgeFlags` carry
-  `@deprecated` and go in the next major release. The codec keeps the
-  `XChainBridge` type and the definitions keep the XChain transactions, so a
-  blob from a network that has them still decodes. The generated skill
-  references show the deprecation next to each class.
+- The `XChain*` transaction models and `XChainModifyBridgeFlags` are deprecated and go in the next major release.
+- `getTransactions()` defaults to `ledgerIndex: null`, the whole history; pass `ledgerIndex: 'validated'` for one ledger.
+- `NorippleCheckResponse` takes the response payload like every response, so `noripple_check` works through the client.
 
 ### Fixed
-- **`noripple_check` through the client works.** `NorippleCheckResponse` had
-  the request's constructor, so the client's
-  `new NorippleCheckResponse($payload)` threw a `TypeError` for every answer
-  since the class was added. It now has the constructor every response has.
-  roave/backward-compatibility-check reports the changed constructor as a
-  break; nobody could have relied on it, since the only object it built had
-  no result.
-- **`getTransactions()` returns the account's history.** It sent
-  `ledger_index: 'validated'` by default, and rippled reads `account_tx` with
-  a ledger index as that one ledger, so `$client->getTransactions($address)`
-  returned only the last validated ledger's transactions: on the Testnet, none
-  of an account's twelve. Without arguments it now searches every validated
-  ledger the server has, as its docblock always said; `ledgerIndexMin` and
-  `ledgerIndexMax` narrow the range, `ledgerIndex` or `ledgerHash` still pick
-  one ledger. The same default changes in `AccountReader::getTransactions()`
-  and the deprecated `Sugar\getTransactions()`. Code that passed
-  `ledgerIndexMin` or `ledgerIndexMax` got the range before and gets it now;
-  code that wants one ledger passes `ledgerIndex: 'validated'`.
-  roave/backward-compatibility-check reports the changed default as a break.
-  Each page is appended without copying the earlier ones, so a long history
-  is collected in linear time.
-- **`getBalances()` reads one ledger.** It read the XRP balance and every
-  page of trust lines from `'validated'` separately, so on an account with
-  more lines than one page holds, a ledger closing in between could mix two
-  ledger versions in one result. Every request after the first now reads the
-  ledger the first one reports. A `ledgerHash` names one ledger already, and
-  the open ledger (`'current'`) is read as before. The same holds for
-  `AccountReader::getBalances()` and the deprecated `Sugar\getBalances()`.
+- `getBalances()` reads every page from the ledger the first request reports.
 
 ## [4.1.0] - 2026-11-24
 
