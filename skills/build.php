@@ -127,7 +127,7 @@ function transactions(): string
 
     $out = "# Transaction models\n\n";
     $out .= "Generated from the model classes and `TRANSACTION_FORMATS` in `definitions.json` "
-        . "(rippled 3.4.0). Every model extends `{$namespace}\\BaseTransaction`, takes the "
+        . "(rippled 3.5.0). Every model extends `{$namespace}\\BaseTransaction`, takes the "
         . "transaction as an array in its constructor, validates the `TransactionType` against "
         . "the class, and gives the array back through `toArray()`. A plain array with the same "
         . "keys works everywhere a model does; the models exist for type checking and "
@@ -189,7 +189,7 @@ function transactions(): string
     sort($withoutModel);
     $out .= "\n## Types without a model\n\nThe codec encodes and decodes these (the definitions know "
         . "them), but no model class exists yet, either because the amendment is not active on "
-        . "Mainnet (Vault, Loan, Sponsorship, Confidential MPT) or because the type is a "
+        . "Mainnet (Vault, Loan, Sponsorship, Confidential MPT, Cosign) or because the type is a "
         . "pseudo-transaction only validators send. Use a plain array if you need one.\n\n"
         . implode(', ', array_map(fn(string $t): string => "`{$t}`", $withoutModel)) . "\n";
 
@@ -203,7 +203,7 @@ function transactions(): string
 function flags(): string
 {
     $out = "# Flag constants\n\n";
-    $out .= "Generated from the flag classes. Values are those of rippled 3.4.0. Transaction "
+    $out .= "Generated from the flag classes. Values are those of rippled 3.5.0. Transaction "
         . "flags are combined with `|` into the `Flags` field; `AccountSetAsfFlags` values go "
         . "one at a time into `SetFlag` or `ClearFlag`; ledger entry flags are read from the "
         . "`Flags` of an object the ledger returned. Every class has `has(\$flags, \$flag)`, "

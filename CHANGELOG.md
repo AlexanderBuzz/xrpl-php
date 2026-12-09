@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `account_tx` pages through a ledger range instead.
 
 ### Changed
+- Definitions follow rippled 3.5.0; new flag classes `ConfidentialMPTHolderKeyUpdateFlags`, `LoanBrokerSetFlags` and `LoanBrokerFlags`; `EscrowCreate` and `EscrowFinish` carry the SmartEscrow fields.
 - **The XChainBridge models are deprecated.** rippled 3.5.0 marks the
   XChainBridge amendment (XLS-38) and `fixXChainRewardRounding` obsolete:
   servers no longer vote for them, and neither was ever enabled on Mainnet.

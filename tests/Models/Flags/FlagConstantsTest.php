@@ -9,6 +9,7 @@ use Hardcastle\XRPL_PHP\Core\RippleBinaryCodec\Definitions\Definitions;
 use Hardcastle\XRPL_PHP\Models\Ledger\Flags\AccountRootFlags;
 use Hardcastle\XRPL_PHP\Models\Ledger\Flags\CredentialFlags;
 use Hardcastle\XRPL_PHP\Models\Ledger\Flags\DirectoryNodeFlags;
+use Hardcastle\XRPL_PHP\Models\Ledger\Flags\LoanBrokerFlags;
 use Hardcastle\XRPL_PHP\Models\Ledger\Flags\LoanFlags;
 use Hardcastle\XRPL_PHP\Models\Ledger\Flags\MPTokenFlags;
 use Hardcastle\XRPL_PHP\Models\Ledger\Flags\MPTokenIssuanceFlags;
@@ -24,8 +25,10 @@ use Hardcastle\XRPL_PHP\Models\Transaction\Flags\AMMWithdrawFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\AccountSetAsfFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\AccountSetFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\BatchFlags;
+use Hardcastle\XRPL_PHP\Models\Transaction\Flags\ConfidentialMPTHolderKeyUpdateFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\EnableAmendmentFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\GlobalFlags;
+use Hardcastle\XRPL_PHP\Models\Transaction\Flags\LoanBrokerSetFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\LoanManageFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\LoanPayFlags;
 use Hardcastle\XRPL_PHP\Models\Transaction\Flags\LoanSetFlags;
@@ -46,7 +49,7 @@ use Hardcastle\XRPL_PHP\Models\Transaction\Flags\XChainModifyBridgeFlags;
 /**
  * The flag constants have to say what rippled says.
  *
- * definitions.json carries the flag tables of rippled 3.4.0 (TRANSACTION_FLAGS,
+ * definitions.json carries the flag tables of rippled 3.5.0 (TRANSACTION_FLAGS,
  * ACCOUNT_SET_FLAGS, LEDGER_ENTRY_FLAGS, verified against TxFlags.h and
  * LedgerFormats.h). Every table has a constants class, and every class has
  * exactly the table's names and values - so a table that gains a flag fails
@@ -68,7 +71,9 @@ final class FlagConstantsTest extends TestCase
             'AMMWithdraw' => AMMWithdrawFlags::class,
             'AccountSet' => AccountSetFlags::class,
             'Batch' => BatchFlags::class,
+            'ConfidentialMPTHolderKeyUpdate' => ConfidentialMPTHolderKeyUpdateFlags::class,
             'EnableAmendment' => EnableAmendmentFlags::class,
+            'LoanBrokerSet' => LoanBrokerSetFlags::class,
             'LoanManage' => LoanManageFlags::class,
             'LoanPay' => LoanPayFlags::class,
             'LoanSet' => LoanSetFlags::class,
@@ -96,6 +101,7 @@ final class FlagConstantsTest extends TestCase
             'Credential' => CredentialFlags::class,
             'DirNode' => DirectoryNodeFlags::class,
             'Loan' => LoanFlags::class,
+            'LoanBroker' => LoanBrokerFlags::class,
             'MPToken' => MPTokenFlags::class,
             'MPTokenIssuance' => MPTokenIssuanceFlags::class,
             'NFTokenOffer' => NFTokenOfferFlags::class,

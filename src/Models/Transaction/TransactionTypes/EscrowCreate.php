@@ -28,5 +28,8 @@ class EscrowCreate extends BaseTransaction
         'FinishAfter' => UnsignedInt32::class,
         'Condition' => Blob::class,
         'DestinationTag' => UnsignedInt32::class,
+        // SmartEscrow, which rippled 3.5.0 does not support yet
+        'Bytecode' => Blob::class,
+        'Data' => Blob::class,
     ];
 }

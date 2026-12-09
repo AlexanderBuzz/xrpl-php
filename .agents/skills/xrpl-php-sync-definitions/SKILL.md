@@ -56,8 +56,8 @@ Also add the base-10 UInt64 fields, if the release renders a new amount field in
 
 ## 4. Record
 
-Add a changelog entry under `## [Unreleased]` in the house style: what the new version is, what was added or removed per section, what changed for a caller, and which amendments the new types belong to and whether they are active on Mainnet. Update the `rippled X.Y.Z` mentions in `README.md`, `docs/flags.md` and the flag class docblocks (`Values are those of rippled X.Y.Z`).
+Add one line under `## [Unreleased]`: the rippled version and the classes or model fields that changed for a caller. Changes are quiet unless the Maintainers mark them visible (LD-0097), so the details stay out of the changelog: what was added or removed per section, which amendments the new types belong to and whether they are active on Mainnet go into the report (step 5). Update the `rippled X.Y.Z` mentions in `README.md`, `docs/flags.md` and the flag class docblocks (`Values are those of rippled X.Y.Z`).
 
 ## 5. Report
 
-List: node and version, digest before and after, sections changed, models and classes touched, tests renamed, and anything left for the maintainer to decide (an ordinal that moved, a renamed field, a collision). Do not commit.
+List: node and version, digest before and after, sections changed with the amendments behind them and their Mainnet status, models and classes touched, tests renamed, and anything left for the maintainer to decide (an ordinal that moved, a renamed field, a collision). Do not commit.
