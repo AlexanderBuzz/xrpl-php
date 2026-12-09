@@ -49,6 +49,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ledgerIndexMin` or `ledgerIndexMax` got the range before and gets it now;
   code that wants one ledger passes `ledgerIndex: 'validated'`.
   roave/backward-compatibility-check reports the changed default as a break.
+  Each page is appended without copying the earlier ones, so a long history
+  is collected in linear time.
+- **`getBalances()` reads one ledger.** It read the XRP balance and every
+  page of trust lines from `'validated'` separately, so on an account with
+  more lines than one page holds, a ledger closing in between could mix two
+  ledger versions in one result. Every request after the first now reads the
+  ledger the first one reports. A `ledgerHash` names one ledger already, and
+  the open ledger (`'current'`) is read as before. The same holds for
+  `AccountReader::getBalances()` and the deprecated `Sugar\getBalances()`.
 
 ## [4.1.0] - 2026-11-24
 

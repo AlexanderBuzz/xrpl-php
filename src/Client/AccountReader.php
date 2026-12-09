@@ -40,22 +40,18 @@ class AccountReader
         ?string $ledgerHash = null,
         ?string $ledgerIndex = 'validated'
     ): string {
-        $response = $this->client->request(new AccountInfoRequest(
-            account: $address,
-            ledgerHash: $ledgerHash,
-            ledgerIndex: $ledgerIndex
-        ))->wait();
-
-        if ($response instanceof ErrorResponse) {
-            throw new Exception($response->getError());
-        }
-
-        return dropsToXrp($response->getResult()['account_data']['Balance']);
+        return dropsToXrp($this->accountInfo($address, $ledgerHash, $ledgerIndex)['account_data']['Balance']);
     }
 
     /**
      * XRP and trust line balances, following the result marker until the
      * ledger has no more pages.
+     *
+     * Every request after the first reads the ledger the first one reports,
+     * so the XRP balance and every page of trust lines come from one ledger
+     * version while 'validated' moves on. A $ledgerHash names one ledger
+     * already; the open ledger ('current') reports no ledger_index and is
+     * read as it is.
      *
      * @return array<int, array{currency: string, value: string, issuer?: string}>
      * @throws Exception
@@ -72,10 +68,12 @@ class AccountReader
         // A peer filter asks about one counterparty, where XRP has no meaning
         if (!$peer) {
             try {
+                $result = $this->accountInfo($address, $ledgerHash, $ledgerIndex);
                 $balances[] = [
                     'currency' => 'XRP',
-                    'value' => $this->getXrpBalance($address, $ledgerHash, $ledgerIndex),
+                    'value' => dropsToXrp($result['account_data']['Balance']),
                 ];
+                $ledgerIndex = self::pinnedLedger($result, $ledgerHash, $ledgerIndex);
             } catch (Exception) {
                 // An account can be gone and still be referenced by trust lines
             }
@@ -100,6 +98,7 @@ class AccountReader
             }
 
             $result = $response->getResult();
+            $ledgerIndex = self::pinnedLedger($result, $ledgerHash, $ledgerIndex);
             foreach ($result['lines'] as $line) {
                 $balances[] = [
                     'value' => $line['balance'],
@@ -160,7 +159,11 @@ class AccountReader
             }
 
             $result = $response->getResult();
-            $transactions = array_merge($transactions, $result['transactions']);
+            // Appended one by one: array_merge() would copy every earlier
+            // page again, quadratic over a long history
+            foreach ($result['transactions'] as $transaction) {
+                $transactions[] = $transaction;
+            }
 
             $marker = $result['marker'] ?? null;
             if (!$marker || ($limit && count($transactions) >= $limit)) {
@@ -171,5 +174,39 @@ class AccountReader
         return ($limit && count($transactions) > $limit)
             ? array_slice($transactions, 0, $limit)
             : $transactions;
+    }
+
+    /**
+     * The account_info result of an account.
+     *
+     * @throws Exception when the server answers with an error, e.g. actNotFound
+     */
+    private function accountInfo(string $address, ?string $ledgerHash, ?string $ledgerIndex): array
+    {
+        $response = $this->client->request(new AccountInfoRequest(
+            account: $address,
+            ledgerHash: $ledgerHash,
+            ledgerIndex: $ledgerIndex
+        ))->wait();
+
+        if ($response instanceof ErrorResponse) {
+            throw new Exception($response->getError());
+        }
+
+        return $response->getResult();
+    }
+
+    /**
+     * The ledger the next request reads: the one this result came from,
+     * unless a hash names the ledger already or the result reports none (the
+     * open ledger).
+     */
+    private static function pinnedLedger(array $result, ?string $ledgerHash, ?string $ledgerIndex): ?string
+    {
+        if ($ledgerHash !== null || !isset($result['ledger_index'])) {
+            return $ledgerIndex;
+        }
+
+        return (string) $result['ledger_index'];
     }
 }
