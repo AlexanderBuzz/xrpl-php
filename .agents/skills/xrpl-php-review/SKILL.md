@@ -37,7 +37,7 @@ Ask (`AskUserQuestion`) only when it is ambiguous: a dirty tree (committed only,
 They are cheap, authoritative, and catch most cross-file drift before any reading:
 
 ```bash
-vendor/bin/phpunit --exclude-group integration --filter 'Rippled340ParityTest|TransactionFormatsTest|FlagConstantsTest|InjectableDefinitionsTest|SkillReferencesTest|SyncDefinitionsTest|CodecFixturesTest|TransactionRoundtripTest'
+vendor/bin/phpunit --exclude-group integration --filter 'Rippled350ParityTest|TransactionFormatsTest|FlagConstantsTest|InjectableDefinitionsTest|SkillReferencesTest|SyncDefinitionsTest|CodecFixturesTest|TransactionRoundtripTest'
 vendor/bin/psalm --config=psalm.xml --no-cache
 ```
 

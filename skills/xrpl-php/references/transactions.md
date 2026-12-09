@@ -1,6 +1,6 @@
 # Transaction models
 
-Generated from the model classes and `TRANSACTION_FORMATS` in `definitions.json` (rippled 3.4.0). Every model extends `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\BaseTransaction`, takes the transaction as an array in its constructor, validates the `TransactionType` against the class, and gives the array back through `toArray()`. A plain array with the same keys works everywhere a model does; the models exist for type checking and discoverability.
+Generated from the model classes and `TRANSACTION_FORMATS` in `definitions.json` (rippled 3.5.0). Every model extends `Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\BaseTransaction`, takes the transaction as an array in its constructor, validates the `TransactionType` against the class, and gives the array back through `toArray()`. A plain array with the same keys works everywhere a model does; the models exist for type checking and discoverability.
 
 ```php
 use Hardcastle\XRPL_PHP\Models\Transaction\TransactionTypes\Payment;
@@ -277,6 +277,8 @@ No fields beyond the common ones.
 | `FinishAfter` | `UnsignedInt32` | optional |
 | `Condition` | `Blob` | optional |
 | `DestinationTag` | `UnsignedInt32` | optional |
+| `Bytecode` | `Blob` | optional |
+| `Data` | `Blob` | optional |
 
 ## EscrowFinish
 
@@ -289,6 +291,7 @@ No fields beyond the common ones.
 | `Condition` | `Blob` | optional |
 | `Fulfillment` | `Blob` | optional |
 | `CredentialIDs` | `Vector256` | optional |
+| `Gas` | `UnsignedInt32` | optional |
 
 ## MPTokenAuthorize
 
@@ -660,9 +663,9 @@ No fields beyond the common ones.
 
 ## Types without a model
 
-The codec encodes and decodes these (the definitions know them), but no model class exists yet, either because the amendment is not active on Mainnet (Vault, Loan, Sponsorship, Confidential MPT) or because the type is a pseudo-transaction only validators send. Use a plain array if you need one.
+The codec encodes and decodes these (the definitions know them), but no model class exists yet, either because the amendment is not active on Mainnet (Vault, Loan, Sponsorship, Confidential MPT, Cosign) or because the type is a pseudo-transaction only validators send. Use a plain array if you need one.
 
-`ConfidentialMPTClawback`, `ConfidentialMPTConvert`, `ConfidentialMPTConvertBack`, `ConfidentialMPTMergeInbox`, `ConfidentialMPTSend`, `EnableAmendment`, `LedgerStateFix`, `LoanBrokerCoverClawback`, `LoanBrokerCoverDeposit`, `LoanBrokerCoverWithdraw`, `LoanBrokerDelete`, `LoanBrokerSet`, `LoanDelete`, `LoanManage`, `LoanPay`, `LoanSet`, `SetFee`, `SponsorshipSet`, `SponsorshipTransfer`, `UNLModify`, `VaultClawback`, `VaultCreate`, `VaultDelete`, `VaultDeposit`, `VaultSet`, `VaultWithdraw`
+`ConfidentialMPTClawback`, `ConfidentialMPTConvert`, `ConfidentialMPTConvertBack`, `ConfidentialMPTHolderKeyUpdate`, `ConfidentialMPTMergeInbox`, `ConfidentialMPTMirrorUpdate`, `ConfidentialMPTSend`, `EnableAmendment`, `LedgerStateFix`, `LoanBrokerCoverClawback`, `LoanBrokerCoverDeposit`, `LoanBrokerCoverWithdraw`, `LoanBrokerDelete`, `LoanBrokerSet`, `LoanDelete`, `LoanManage`, `LoanPay`, `LoanSet`, `SetFee`, `SponsorshipSet`, `SponsorshipTransfer`, `TransactionProposalCancel`, `TransactionProposalCreate`, `UNLModify`, `VaultClawback`, `VaultCreate`, `VaultDelete`, `VaultDeposit`, `VaultSet`, `VaultWithdraw`
 
 ## Xahau
 

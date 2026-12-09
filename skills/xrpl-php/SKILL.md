@@ -13,7 +13,7 @@ metadata:
 
 ## Overview
 
-`hardcastle/xrpl_php` is a PHP 8.2+ library for the XRP Ledger, at parity with rippled 3.4.0. Root namespace `Hardcastle\XRPL_PHP`. It talks to a node over JSON-RPC (not WebSocket), signs locally with secp256k1 or Ed25519, and ships the binary codec, address codec, every transaction model, every flag as a named constant, and request classes for the public API methods. The reference files in `references/` are generated from the code and list every model field, flag and request parameter; grep them for exact names.
+`hardcastle/xrpl_php` is a PHP 8.2+ library for the XRP Ledger, at parity with rippled 3.5.0. Root namespace `Hardcastle\XRPL_PHP`. It talks to a node over JSON-RPC (not WebSocket), signs locally with secp256k1 or Ed25519, and ships the binary codec, address codec, every transaction model, every flag as a named constant, and request classes for the public API methods. The reference files in `references/` are generated from the code and list every model field, flag and request parameter; grep them for exact names.
 
 ## Installation
 
@@ -230,7 +230,7 @@ Utilities::convertHexToString($hex);
 
 ## 9. Other networks and custom definitions
 
-The codec works against a `Definitions` instance; the bundled one is the XRP Ledger's (rippled 3.4.0, verbatim from a node's `server_definitions`). Another network supplies its own:
+The codec works against a `Definitions` instance; the bundled one is the XRP Ledger's (rippled 3.5.0, verbatim from a node's `server_definitions`). Another network supplies its own:
 
 ```php
 use Hardcastle\XRPL_PHP\Core\RippleBinaryCodec\Definitions\Definitions;
