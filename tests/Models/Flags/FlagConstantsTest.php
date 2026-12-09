@@ -179,6 +179,25 @@ final class FlagConstantsTest extends TestCase
     }
 
     /**
+     * docs/flags.md lists the classes by hand; a class added with a new
+     * table has to appear there too.
+     */
+    public function testEveryClassIsListedInTheDocs(): void
+    {
+        $docs = (string) file_get_contents(__DIR__ . '/../../../docs/flags.md');
+        $classes = [...self::TRANSACTION_CLASSES, ...self::LEDGER_CLASSES, AccountSetAsfFlags::class];
+        $unlisted = [];
+        foreach ($classes as $class) {
+            $short = substr($class, (int) strrpos($class, '\\') + 1);
+            if (!str_contains($docs, "`{$short}`")) {
+                $unlisted[] = $short;
+            }
+        }
+
+        $this->assertSame([], $unlisted, 'flag classes missing from docs/flags.md');
+    }
+
+    /**
      * The well known values, spelled out so that a wholesale mix-up of the
      * tables (say tf and lsf swapped) cannot pass the table comparison.
      */

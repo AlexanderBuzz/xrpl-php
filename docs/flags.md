@@ -38,8 +38,9 @@ $payment = [
 and `tfInnerBatchTxn`.
 
 The available classes: `AccountSetFlags`, `AMMClawbackFlags`,
-`AMMDepositFlags`, `AMMWithdrawFlags`, `BatchFlags`, `EnableAmendmentFlags`,
-`GlobalFlags`, `LoanManageFlags`, `LoanPayFlags`, `LoanSetFlags`,
+`AMMDepositFlags`, `AMMWithdrawFlags`, `BatchFlags`,
+`ConfidentialMPTHolderKeyUpdateFlags`, `EnableAmendmentFlags`, `GlobalFlags`,
+`LoanBrokerSetFlags`, `LoanManageFlags`, `LoanPayFlags`, `LoanSetFlags`,
 `MPTokenAuthorizeFlags`, `MPTokenIssuanceCreateFlags`,
 `MPTokenIssuanceSetFlags`, `NFTokenCreateOfferFlags`, `NFTokenMintFlags`,
 `OfferCreateFlags`, `PaymentChannelClaimFlags`, `PaymentFlags`,
@@ -65,9 +66,9 @@ $tx = [
 
 Objects read from the ledger carry `lsf` flags. One class per entry type in
 `Hardcastle\XRPL_PHP\Models\Ledger\Flags`: `AccountRootFlags`,
-`CredentialFlags`, `DirectoryNodeFlags`, `LoanFlags`, `MPTokenFlags`,
-`MPTokenIssuanceFlags`, `NFTokenOfferFlags`, `OfferFlags`, `RippleStateFlags`,
-`SignerListFlags`, `SponsorshipFlags`, `VaultFlags`.
+`CredentialFlags`, `DirectoryNodeFlags`, `LoanBrokerFlags`, `LoanFlags`,
+`MPTokenFlags`, `MPTokenIssuanceFlags`, `NFTokenOfferFlags`, `OfferFlags`,
+`RippleStateFlags`, `SignerListFlags`, `SponsorshipFlags`, `VaultFlags`.
 
 ### Reading flags
 
