@@ -6,6 +6,7 @@ use donatj\MockWebServer\MockWebServer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Hardcastle\XRPL_PHP\Client\JsonRpcClient;
+use Hardcastle\XRPL_PHP\Models\Transaction\Flags\BatchFlags;
 use Hardcastle\XRPL_PHP\Test\MockRippled\RpcMethodResponse;
 
 /**
@@ -130,6 +131,67 @@ final class FeeCalculationTest extends TestCase
         ]);
 
         $this->assertEquals(self::RESERVE_INC, $tx['Fee']);
+    }
+
+    /**
+     * rippled checks a reserve-priced fee against the reserve scaled for load
+     * (Transactor::checkFee), as it does every other fee: 2 XRP x 2.5.
+     */
+    public function testOwnerReserveIsScaledForLoad(): void
+    {
+        self::$server->setDefaultResponse(new RpcMethodResponse([
+            'server_info' => [
+                'info' => [
+                    'validated_ledger' => ['base_fee_xrp' => self::BASE_FEE_XRP],
+                    'load_factor' => 2.5,
+                ],
+            ],
+            'server_state' => [
+                'state' => ['validated_ledger' => ['reserve_inc' => self::RESERVE_INC]],
+            ],
+            'account_info' => ['account_data' => ['Sequence' => self::SEQUENCE]],
+            'ledger' => ['ledger_index' => self::LEDGER_INDEX],
+            'account_objects' => ['account_objects' => []],
+        ]));
+
+        $tx = $this->client->autofill([
+            'TransactionType' => 'AccountDelete',
+            'Account' => self::ACCOUNT,
+            'Destination' => self::DESTINATION,
+        ]);
+
+        $this->assertEquals('5000000', $tx['Fee']);
+    }
+
+    /**
+     * An inner LedgerStateFix pays its reserve in full; maxFeeXrp caps only
+     * the rest of the Batch fee: min(12 x 2 + 12, 100) + 2000000.
+     */
+    public function testInnerReserveIsNotCappedInABatch(): void
+    {
+        $client = new JsonRpcClient(self::$server->getServerRoot(), null, '0.0001');
+
+        $tx = $client->autofill([
+            'TransactionType' => 'Batch',
+            'Account' => self::ACCOUNT,
+            'Flags' => BatchFlags::tfAllOrNothing,
+            'RawTransactions' => [
+                ['RawTransaction' => [
+                    'TransactionType' => 'LedgerStateFix',
+                    'Account' => self::ACCOUNT,
+                    'LedgerFixType' => 1,
+                    'Owner' => self::DESTINATION,
+                ]],
+                ['RawTransaction' => [
+                    'TransactionType' => 'Payment',
+                    'Account' => self::ACCOUNT,
+                    'Destination' => self::DESTINATION,
+                    'Amount' => '1000',
+                ]],
+            ],
+        ]);
+
+        $this->assertEquals('2000036', $tx['Fee']);
     }
 
     /**

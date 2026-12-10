@@ -292,6 +292,20 @@ class Autofiller
     }
 
     /**
+     * The fee of a reserve-priced type: the owner reserve scaled for load,
+     * since rippled checks it against the reserve scaled like any other fee
+     * (Transactor::checkFee, minimumFee). Rounded up to whole drops.
+     *
+     * @throws MathException
+     */
+    private function ownerReserveFee(): BigDecimal
+    {
+        $loadFactor = $this->client->getFeeCalculator()->getLoadFactor();
+
+        return $this->fetchOwnerReserveFee()->multipliedBy($loadFactor)->toScale(0, RoundingMode::Ceiling);
+    }
+
+    /**
      * Fill in what the inner transactions of a Batch need (XLS-56).
      *
      * Each inner transaction gets the tfInnerBatchTxn flag, Fee "0" and an
@@ -436,6 +450,20 @@ class Autofiller
      */
     public function calculateBatchFee(array $tx, int $batchSignatures = 0): BigDecimal
     {
+        [$fee, $innerReserves] = $this->batchFeeParts($tx, $batchSignatures);
+
+        return BigDecimal::sum($fee, $innerReserves);
+    }
+
+    /**
+     * The fee of a Batch in two parts: what maxFeeXrp may cap, and the owner
+     * reserves its inner AccountDelete, AMMCreate or LedgerStateFix pay in
+     * full. rippled accepts these types as inner transactions.
+     *
+     * @return array{BigDecimal, BigDecimal}
+     */
+    private function batchFeeParts(array $tx, int $batchSignatures): array
+    {
         $netFeeDrops = xrpToDrops($this->client->getFeeCalculator()->getFeeXrp());
 
         $signatures = $batchSignatures;
@@ -450,6 +478,7 @@ class Autofiller
         }
 
         $fee = self::scaleValue($netFeeDrops, 2 + $signatures);
+        $innerReserves = BigDecimal::zero();
 
         foreach ($tx['RawTransactions'] ?? [] as $wrapper) {
             $inner = $wrapper['RawTransaction'] ?? null;
@@ -458,10 +487,14 @@ class Autofiller
             }
             unset($inner['Fee']);
             $this->calculateFeePerTransactionType($inner);
-            $fee = BigDecimal::sum($fee, BigDecimal::of($inner['Fee']));
+            if (in_array($inner['TransactionType'] ?? null, self::OWNER_RESERVE_FEE_TYPES, true)) {
+                $innerReserves = BigDecimal::sum($innerReserves, BigDecimal::of($inner['Fee']));
+            } else {
+                $fee = BigDecimal::sum($fee, BigDecimal::of($inner['Fee']));
+            }
         }
 
-        return $fee;
+        return [$fee, $innerReserves];
     }
 
     /**
@@ -498,13 +531,16 @@ class Autofiller
         // These burn one owner reserve instead of paying the ordinary network fee
         $paysOwnerReserve = in_array($tx['TransactionType'], self::OWNER_RESERVE_FEE_TYPES, true);
         if ($paysOwnerReserve) {
-            $baseFee = $this->fetchOwnerReserveFee();
+            $baseFee = $this->ownerReserveFee();
         }
+
+        // The part of the fee that is an inner owner reserve; maxFeeXrp never cuts it
+        $uncapped = BigDecimal::zero();
 
         // A Batch pays for itself, its BatchSigners and every inner transaction.
         // BatchSignatures is a hint for the autofill only, never a field of the transaction.
         if ($tx['TransactionType'] === 'Batch') {
-            $baseFee = $this->calculateBatchFee($tx, (int) ($tx['BatchSignatures'] ?? 0));
+            [$baseFee, $uncapped] = $this->batchFeeParts($tx, (int) ($tx['BatchSignatures'] ?? 0));
             unset($tx['BatchSignatures']);
         }
 
@@ -519,6 +555,7 @@ class Autofiller
         // The owner reserve is a protocol requirement, so maxFeeXrp must not cap it
         $maxFeeDrops = xrpToDrops($this->client->getMaxFeeXrp());
         $totalFee = $paysOwnerReserve ? $baseFee : BigDecimal::min($baseFee, $maxFeeDrops);
+        $totalFee = BigDecimal::sum($totalFee, $uncapped);
 
         $tx['Fee'] = (string)$totalFee->toScale(0, RoundingMode::Ceiling);
     }

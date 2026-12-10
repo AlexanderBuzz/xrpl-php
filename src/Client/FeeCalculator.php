@@ -58,4 +58,18 @@ class FeeCalculator
 
         return (string)$fee->toScale(6, RoundingMode::Up);
     }
+
+    /**
+     * The factor by which the server currently scales every fee for load
+     * (server_info load_factor; 1 when the server reports none).
+     *
+     * @return BigDecimal
+     * @throws Exception
+     */
+    public function getLoadFactor(): BigDecimal
+    {
+        $serverInfo = $this->client->request(new ServerInfoRequest())->wait()->getResult()['info'];
+
+        return BigDecimal::max(BigDecimal::of((string)($serverInfo['load_factor'] ?? 1)), BigDecimal::one());
+    }
 }
