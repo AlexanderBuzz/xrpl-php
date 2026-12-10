@@ -269,8 +269,8 @@ final class AutofillerBatchTest extends TestCase
 
         $filled = $this->client()->autofill(self::batch([$escrowFinish, self::payment(self::OUTER, self::OTHER, '1000')]));
 
-        // the fulfillment surcharge: net fee x (33 + 4 bytes / 16), rounded up
-        $surcharge = (int) ceil((float) self::NET_FEE_DROPS * 33.25);
+        // the fulfillment surcharge: net fee x (33 + 4 bytes / 16 in whole blocks)
+        $surcharge = self::NET_FEE_DROPS * 33;
         $this->assertSame((string) (self::NET_FEE_DROPS * 2 + $surcharge + self::NET_FEE_DROPS), $filled['Fee']);
         $this->assertSame('0', $filled['RawTransactions'][0]['RawTransaction']['Fee']);
     }

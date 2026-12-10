@@ -281,6 +281,9 @@ class Autofiller
     public function fetchOwnerReserveFee(): BigDecimal
     {
         $serverStateResponse = $this->client->request(new ServerStateRequest())->wait();
+        if ($serverStateResponse instanceof ErrorResponse) {
+            throw new Exception('server_state: ' . $serverStateResponse->getError());
+        }
 
         $fee = $serverStateResponse->getResult()['state']['validated_ledger']['reserve_inc'] ?? null;
 
@@ -519,8 +522,9 @@ class Autofiller
 
         if ($tx['TransactionType'] === 'EscrowFinish' && isset($tx['Fulfillment']) && !is_null($tx['Fulfillment'])) {
             // net fee x (33 + fulfillment size in bytes / 16)
-            $fulfillmentBytesSize = ceil(strlen($tx['Fulfillment']) / 2);
-            $product = self::scaleValue($netFeeDrops, 33 + $fulfillmentBytesSize / 16);
+            // whole 16 byte blocks, as rippled divides (EscrowFinish::calculateBaseFee)
+            $fulfillmentBytesSize = intdiv(strlen($tx['Fulfillment']) + 1, 2);
+            $product = self::scaleValue($netFeeDrops, 33 + intdiv($fulfillmentBytesSize, 16));
             $baseFee = $product->toScale(0, RoundingMode::Ceiling);
         }
 
@@ -545,11 +549,12 @@ class Autofiller
         }
 
         /*
-         * Multi-signed Transaction
-         * 10 drops x (1 + Number of Signatures Provided)
+         * Multi-signed transaction: one more network fee per signature, as
+         * rippled charges it (Transactor::calculateBaseFee). An owner reserve
+         * takes none (Transactor::calculateOwnerReserveFee).
          */
-        if ($signersCount > 0) {
-            $baseFee = BigDecimal::sum($baseFee, self::scaleValue($netFeeDrops, 1 + $signersCount));
+        if ($signersCount > 0 && !$paysOwnerReserve) {
+            $baseFee = BigDecimal::sum($baseFee, self::scaleValue($netFeeDrops, $signersCount));
         }
 
         // The owner reserve is a protocol requirement, so maxFeeXrp must not cap it
@@ -607,6 +612,9 @@ class Autofiller
         );
 
         $accountObjectsResponse = $this->client->request($accountObjectsRequest)->wait();
+        if ($accountObjectsResponse instanceof ErrorResponse) {
+            throw new Exception('account_objects: ' . $accountObjectsResponse->getError());
+        }
 
         $blockers = $accountObjectsResponse->getResult()['account_objects'] ?? [];
 

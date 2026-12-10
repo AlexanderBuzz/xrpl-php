@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `Autofiller::OWNER_RESERVE_FEE_TYPES` lists `LedgerStateFix`.
+
 ### Fixed
 - `autofill()` charges `LedgerStateFix` the owner reserve and the confidential MPT types ten network fees, scales reserve-priced fees with the load factor and keeps inner reserves out of the `Batch` cap.
+- `autofill()` throws an `Exception` when the node answers one of its requests with an error, charges one network fee per signature and none on an owner reserve, and counts whole 16-byte `Fulfillment` blocks, as rippled does.
 
 ## [4.2.0] - 2026-12-09
 

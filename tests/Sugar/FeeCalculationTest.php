@@ -301,6 +301,108 @@ final class FeeCalculationTest extends TestCase
     }
 
     /**
+     * rippled divides the fulfillment size by 16 in whole blocks
+     * (EscrowFinish::calculateBaseFee): 39 bytes cost 12 x (33 + 2).
+     */
+    public function testEscrowFinishCountsWholeFulfillmentBlocks(): void
+    {
+        $tx = $this->client->autofill([
+            'TransactionType' => 'EscrowFinish',
+            'Account' => self::ACCOUNT,
+            'Owner' => self::DESTINATION,
+            'OfferSequence' => 7,
+            'Fulfillment' => str_repeat('A0', 39),
+        ]);
+
+        $this->assertEquals('420', $tx['Fee']);
+    }
+
+    /**
+     * rippled adds one network fee per signature (Transactor::calculateBaseFee):
+     * 12 x (1 + 2).
+     */
+    public function testMultisignedTransactionPaysOneNetworkFeePerSignature(): void
+    {
+        $tx = $this->client->autofill([
+            'TransactionType' => 'Payment',
+            'Account' => self::ACCOUNT,
+            'Destination' => self::DESTINATION,
+            'Amount' => '1000',
+        ], 2);
+
+        $this->assertEquals('36', $tx['Fee']);
+    }
+
+    /**
+     * An owner reserve takes no signatures (Transactor::calculateOwnerReserveFee).
+     */
+    public function testMultisignedReservePaysTheReserveAlone(): void
+    {
+        $tx = $this->client->autofill([
+            'TransactionType' => 'AccountDelete',
+            'Account' => self::ACCOUNT,
+            'Destination' => self::DESTINATION,
+        ], 2);
+
+        $this->assertEquals(self::RESERVE_INC, $tx['Fee']);
+    }
+
+    /**
+     * A node error on any request of the autofill is an Exception with the
+     * error, not a PHP Error from reading a result that is not there.
+     *
+     * @return array<string, array{string, array}>
+     */
+    public static function failingRequests(): array
+    {
+        $accountDelete = ['TransactionType' => 'AccountDelete', 'Destination' => self::DESTINATION];
+        $payment = ['TransactionType' => 'Payment', 'Destination' => self::DESTINATION, 'Amount' => '1000'];
+
+        return [
+            'server_info' => ['server_info', $payment],
+            'server_state' => ['server_state', $accountDelete],
+            'account_objects' => ['account_objects', $accountDelete],
+            'ledger' => ['ledger', $payment],
+        ];
+    }
+
+    #[DataProvider('failingRequests')]
+    public function testANodeErrorIsAnException(string $method, array $tx): void
+    {
+        $results = [
+            'server_info' => [
+                'info' => [
+                    'validated_ledger' => ['base_fee_xrp' => self::BASE_FEE_XRP],
+                    'load_factor' => 1,
+                ],
+            ],
+            'server_state' => ['state' => ['validated_ledger' => ['reserve_inc' => self::RESERVE_INC]]],
+            'account_info' => ['account_data' => ['Sequence' => self::SEQUENCE]],
+            'ledger' => ['ledger_index' => self::LEDGER_INDEX],
+            'account_objects' => ['account_objects' => []],
+        ];
+        $results[$method] = ['error' => 'noNetwork', 'error_code' => 17, 'error_message' => 'Not synced to the network.'];
+        self::$server->setDefaultResponse(new RpcMethodResponse($results));
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage($method . ': noNetwork');
+
+        $this->client->autofill($tx + ['Account' => self::ACCOUNT]);
+    }
+
+    public function testGetLoadFactorThrowsOnANodeError(): void
+    {
+        self::$server->setDefaultResponse(new RpcMethodResponse([
+            'server_info' => ['error' => 'noNetwork', 'error_code' => 17, 'error_message' => 'Not synced to the network.'],
+        ]));
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('server_info: noNetwork');
+
+        $this->client->getFeeCalculator()->getLoadFactor();
+    }
+
+    /**
      * A larger fulfillment has to cost more - with the old bug every size gave
      * the same fee.
      */
