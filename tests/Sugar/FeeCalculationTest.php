@@ -3,6 +3,7 @@
 namespace Hardcastle\XRPL_PHP\Test\Sugar;
 
 use donatj\MockWebServer\MockWebServer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Hardcastle\XRPL_PHP\Client\JsonRpcClient;
 use Hardcastle\XRPL_PHP\Test\MockRippled\RpcMethodResponse;
@@ -10,9 +11,10 @@ use Hardcastle\XRPL_PHP\Test\MockRippled\RpcMethodResponse;
 /**
  * The transaction cost that autofill() puts on a transaction.
  *
- * Most types pay the network fee, but AccountDelete and AMMCreate burn one
- * owner reserve instead, and EscrowFinish pays a surcharge that scales with the
- * size of its fulfillment. Both special cases were broken until 2.0.0 and had
+ * Most types pay the network fee, but AccountDelete, AMMCreate and
+ * LedgerStateFix burn one owner reserve instead, EscrowFinish pays a surcharge
+ * that scales with the size of its fulfillment, and the confidential MPT types
+ * pay ten network fees. Both special cases were broken until 2.0.0 and had
  * no test, because the fee path needs four different rippled responses and the
  * mock server used to route by URL path rather than by JSON-RPC method.
  */
@@ -113,6 +115,68 @@ final class FeeCalculationTest extends TestCase
         ]);
 
         $this->assertEquals(self::RESERVE_INC, $tx['Fee']);
+    }
+
+    /**
+     * rippled charges LedgerStateFix one owner reserve, like AccountDelete.
+     */
+    public function testLedgerStateFixPaysTheOwnerReserve(): void
+    {
+        $tx = $this->client->autofill([
+            'TransactionType' => 'LedgerStateFix',
+            'Account' => self::ACCOUNT,
+            'LedgerFixType' => 1,
+            'Owner' => self::DESTINATION,
+        ]);
+
+        $this->assertEquals(self::RESERVE_INC, $tx['Fee']);
+    }
+
+    /**
+     * VaultCreate has no fee rule of its own in rippled and pays the network
+     * fee.
+     */
+    public function testVaultCreatePaysTheNetworkFee(): void
+    {
+        $tx = $this->client->autofill([
+            'TransactionType' => 'VaultCreate',
+            'Account' => self::ACCOUNT,
+            'Asset' => ['currency' => 'XRP'],
+        ]);
+
+        $this->assertEquals('12', $tx['Fee']);
+    }
+
+    /**
+     * Every confidential MPT transactor adds nine network fees to the
+     * ordinary one: 12 drops x 10.
+     */
+    #[DataProvider('confidentialMptTypes')]
+    public function testConfidentialMptTransactionsPayTenNetworkFees(string $type): void
+    {
+        $tx = $this->client->autofill([
+            'TransactionType' => $type,
+            'Account' => self::ACCOUNT,
+            'MPTokenIssuanceID' => '00000004A407AF5856CCF3C42619DAA925813FC955C72983',
+        ]);
+
+        $this->assertEquals('120', $tx['Fee']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function confidentialMptTypes(): array
+    {
+        return [
+            'ConfidentialMPTConvert' => ['ConfidentialMPTConvert'],
+            'ConfidentialMPTConvertBack' => ['ConfidentialMPTConvertBack'],
+            'ConfidentialMPTSend' => ['ConfidentialMPTSend'],
+            'ConfidentialMPTClawback' => ['ConfidentialMPTClawback'],
+            'ConfidentialMPTMergeInbox' => ['ConfidentialMPTMergeInbox'],
+            'ConfidentialMPTHolderKeyUpdate' => ['ConfidentialMPTHolderKeyUpdate'],
+            'ConfidentialMPTMirrorUpdate' => ['ConfidentialMPTMirrorUpdate'],
+        ];
     }
 
     /**

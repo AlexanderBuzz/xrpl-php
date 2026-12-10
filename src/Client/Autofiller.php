@@ -37,9 +37,29 @@ class Autofiller
 {
     /**
      * Transaction types whose cost is one owner reserve rather than the
-     * network fee.
+     * network fee, as rippled 3.5.0 charges them (calculateBaseFee of each
+     * transactor).
      */
-    public const OWNER_RESERVE_FEE_TYPES = ['AccountDelete', 'AMMCreate'];
+    public const OWNER_RESERVE_FEE_TYPES = ['AccountDelete', 'AMMCreate', 'LedgerStateFix'];
+
+    /**
+     * Confidential MPT transaction types. Each adds
+     * CONFIDENTIAL_FEE_MULTIPLIER network fees to the ordinary one, ten in all.
+     */
+    public const CONFIDENTIAL_MPT_TYPES = [
+        'ConfidentialMPTConvert',
+        'ConfidentialMPTConvertBack',
+        'ConfidentialMPTSend',
+        'ConfidentialMPTClawback',
+        'ConfidentialMPTMergeInbox',
+        'ConfidentialMPTHolderKeyUpdate',
+        'ConfidentialMPTMirrorUpdate',
+    ];
+
+    /**
+     * rippled's kConfidentialFeeMultiplier.
+     */
+    public const CONFIDENTIAL_FEE_MULTIPLIER = 9;
 
     /**
      * How many ledgers ahead LastLedgerSequence is placed.
@@ -471,7 +491,11 @@ class Autofiller
             $baseFee = $product->toScale(0, RoundingMode::Ceiling);
         }
 
-        // Both burn one owner reserve instead of paying the ordinary network fee
+        if (in_array($tx['TransactionType'], self::CONFIDENTIAL_MPT_TYPES, true)) {
+            $baseFee = BigDecimal::sum($baseFee, self::scaleValue($netFeeDrops, self::CONFIDENTIAL_FEE_MULTIPLIER));
+        }
+
+        // These burn one owner reserve instead of paying the ordinary network fee
         $paysOwnerReserve = in_array($tx['TransactionType'], self::OWNER_RESERVE_FEE_TYPES, true);
         if ($paysOwnerReserve) {
             $baseFee = $this->fetchOwnerReserveFee();

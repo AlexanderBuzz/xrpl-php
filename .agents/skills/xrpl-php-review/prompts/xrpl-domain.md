@@ -37,7 +37,7 @@ Diff base: `{{BASE}}`. Compute the branch's own diff (`git log --first-parent {{
 
 **Client** (`src/Client/**`)
 - Tolerate what rippled adds: never strip or normalize unknown fields in a response; `syncRequest()` returns `ErrorResponse` for `status: error`, callers check `instanceof`. Response shapes are API-version-aware.
-- `autofill()` fees: base fee times cushion, capped by `maxFeeXrp`; the owner reserve for `AccountDelete` and `AMMCreate`; the fulfillment surcharge for `EscrowFinish`; one extra base fee per signer. A new fee rule needs rippled's `Transactor::calculateBaseFee` as evidence.
+- `autofill()` fees: base fee times cushion, capped by `maxFeeXrp`; the owner reserve for `AccountDelete`, `AMMCreate` and `LedgerStateFix`; ten base fees for the confidential MPT types; the fulfillment surcharge for `EscrowFinish`; one extra base fee per signer. A new fee rule needs rippled's `Transactor::calculateBaseFee` as evidence.
 - `submitAndWait()` returns for any result in a validated ledger, `tec` included; a change that makes it throw on `tec` or return on `ter`/`tef` is a behaviour change to call out.
 
 **Other networks and injected definitions** (`src/Core/RippleBinaryCodec/Definitions/**`)
