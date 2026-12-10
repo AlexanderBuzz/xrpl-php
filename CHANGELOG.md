@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)..
 
+## [Unreleased]
+
+### Fixed
+- `autofill()` charges `LedgerStateFix` the owner reserve and the confidential MPT types ten network fees, scales reserve-priced fees with the load factor and keeps inner reserves out of the `Batch` cap.
+
 ## [4.2.0] - 2026-12-09
 
 ### Added

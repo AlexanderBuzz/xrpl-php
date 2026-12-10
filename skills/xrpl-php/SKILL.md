@@ -59,7 +59,7 @@ $wallet = $client->fundWallet($wallet);   // fund an existing one
 
 ## 3. Transactions: build, autofill, sign, submit, check
 
-The lifecycle every ledger change goes through. `autofill()` fills `Sequence`, `Fee` (per transaction type, including the reserve for `AccountDelete`/`AMMCreate` and the fulfillment surcharge for `EscrowFinish`) and `LastLedgerSequence`. `sign()` returns `tx_blob` and `hash`. `submitAndWait()` submits and polls until the transaction is in a validated ledger or can never be.
+The lifecycle every ledger change goes through. `autofill()` fills `Sequence`, `Fee` (per transaction type, including the reserve for `AccountDelete`/`AMMCreate`/`LedgerStateFix`, ten network fees for the confidential MPT types and the fulfillment surcharge for `EscrowFinish`) and `LastLedgerSequence`. `sign()` returns `tx_blob` and `hash`. `submitAndWait()` submits and polls until the transaction is in a validated ledger or can never be.
 
 ```php
 use Hardcastle\XRPL_PHP\Client\JsonRpcClient;
