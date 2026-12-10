@@ -13,6 +13,7 @@ namespace Hardcastle\XRPL_PHP\Client;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Exception;
+use Hardcastle\XRPL_PHP\Models\ErrorResponse;
 use Hardcastle\XRPL_PHP\Models\ServerInfo\ServerInfoRequest;
 
 /**
@@ -39,7 +40,7 @@ class FeeCalculator
     {
         $feeCushion = $cushion ?? $this->client->getFeeCushion();
 
-        $serverInfo = $this->client->request(new ServerInfoRequest())->wait()->getResult()['info'];
+        $serverInfo = $this->serverInfo();
 
         $baseFee = $serverInfo['validated_ledger']['base_fee_xrp'] ?? null;
         if (is_null($baseFee)) {
@@ -68,8 +69,25 @@ class FeeCalculator
      */
     public function getLoadFactor(): BigDecimal
     {
-        $serverInfo = $this->client->request(new ServerInfoRequest())->wait()->getResult()['info'];
+        $serverInfo = $this->serverInfo();
 
         return BigDecimal::max(BigDecimal::of((string)($serverInfo['load_factor'] ?? 1)), BigDecimal::one());
+    }
+
+    /**
+     * The info object of server_info. A node error throws, as for every
+     * other request of the autofill.
+     *
+     * @return array
+     * @throws Exception
+     */
+    private function serverInfo(): array
+    {
+        $response = $this->client->request(new ServerInfoRequest())->wait();
+        if ($response instanceof ErrorResponse) {
+            throw new Exception('server_info: ' . $response->getError());
+        }
+
+        return $response->getResult()['info'];
     }
 }

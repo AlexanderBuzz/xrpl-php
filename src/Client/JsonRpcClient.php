@@ -255,15 +255,19 @@ class JsonRpcClient
     }
 
     /**
-     * Query
+     * The index of the latest validated ledger.
      *
      * @return int
+     * @throws Exception when the node answers with an error
      */
     public function getLedgerIndex(): int
     {
         $ledgerRequest = new LedgerRequest(ledgerIndex: 'validated');
 
         $ledgerResponse = $this->request($ledgerRequest)->wait();
+        if ($ledgerResponse instanceof ErrorResponse) {
+            throw new Exception('ledger: ' . $ledgerResponse->getError());
+        }
 
         return $ledgerResponse->getResult()['ledger_index'];
     }
