@@ -874,16 +874,16 @@
         },
         {
             "name": "simplito/elliptic-php",
-            "version": "1.0.12",
+            "version": "1.0.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/simplito/elliptic-php.git",
-                "reference": "be321666781be2be2c89c79c43ffcac834bc8868"
+                "reference": "5d4387a20ede46302d81123bc28995484d6d5d2d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/simplito/elliptic-php/zipball/be321666781be2be2c89c79c43ffcac834bc8868",
-                "reference": "be321666781be2be2c89c79c43ffcac834bc8868",
+                "url": "https://api.github.com/repos/simplito/elliptic-php/zipball/5d4387a20ede46302d81123bc28995484d6d5d2d",
+                "reference": "5d4387a20ede46302d81123bc28995484d6d5d2d",
                 "shasum": ""
             },
             "require": {
@@ -933,9 +933,9 @@
             ],
             "support": {
                 "issues": "https://github.com/simplito/elliptic-php/issues",
-                "source": "https://github.com/simplito/elliptic-php/tree/1.0.12"
+                "source": "https://github.com/simplito/elliptic-php/tree/1.0.13"
             },
-            "time": "2024-01-09T14:57:04+00:00"
+            "time": "2026-12-03T10:58:15+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
