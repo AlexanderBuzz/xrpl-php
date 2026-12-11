@@ -68,7 +68,7 @@ gh pr create --base main --head release-<version> --title "task: release <versio
 
 Keep the title exactly `task: release <version>`, and put the line `@coderabbitai ignore` at the end of the body before `gh pr create`: CodeRabbit then skips the automatic review, since every entry was reviewed in the pull request that brought it. The opt-out is in the body, not in `.coderabbit.yaml`, because `ignore_title_keywords` matches anywhere in a title and could skip a pull request that changes behaviour. Do not wait for a CodeRabbit review on the release PR; `@coderabbitai review` in a comment asks for one if the maintainer wants it.
 
-PR body, as in #54 and #57: a Summary saying the block was renamed and how entries were ordered, the SemVer reasoning, "What consumers get" as bullets, an "Upgrading" line, and the sentence "After the merge: tag `<version>` on the merge commit (I do not tag). Packagist picks it up from the webhook." Test plan: changelog only, the grep, the suite result of the last content PR.
+PR body, as in #54 and #57: a Summary saying the block was renamed and how entries were ordered, the SemVer reasoning, "What consumers get" as bullets, an "Upgrading" line, and the sentence "After the merge: `scripts/release-tag.sh <version> <pr>` tags the merge commit and publishes the release (I do not tag). Packagist picks it up from the webhook." Test plan: changelog only, the grep, the suite result of the last content PR.
 
 ## 6. Release notes
 
@@ -82,9 +82,13 @@ Write `release-notes-<version>.md` in the repository root (gitignored) in the st
 Then print the command the maintainer runs after the merge:
 
 ```
-gh release create <version> --target main --title <version> --notes-file release-notes-<version>.md
+scripts/release-tag.sh <version> <pr>
 ```
+
+The script refuses before the merge: it checks that the pull request is merged and titled `task: release <version>`, that its merge commit is on `main` with the changelog heading and `sdk_version` of the version, and that no release exists. Only then does it create the annotated tag on the merge commit (LD-0077), push it and run `gh release create --verify-tag`. A run that stopped after the tag can be repeated: an annotated tag on the merge commit is taken up, any other tag stops the script. `--dry-run` runs the checks and prints the commands. Never print `gh release create --target main`: without an existing tag, gh tags whatever `main` is at that moment, merged or not, and without a message.
+
+A tag Packagist has crawled is final: Packagist keeps the commit it saw first and blocks a moved tag ("Upstream re-tag blocked"), and the warning clears only when the tag points at that commit again. A release that went out wrong is fixed by the next patch version, never by moving its tag.
 
 ## 7. Report
 
-PR number and link, the version reasoning, what carries the version and was updated, the test results, the release-notes path and the release command. Say explicitly that merging and tagging are left to the maintainer.
+PR number and link, the version reasoning, what carries the version and was updated, the test results, the release-notes path and the `scripts/release-tag.sh` command. Say explicitly that merging and tagging are left to the maintainer.
