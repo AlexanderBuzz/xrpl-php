@@ -47,10 +47,12 @@ run() {
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "the version must be MAJOR.MINOR.PATCH, not '$version'"
 [[ "$pr" =~ ^[0-9]+$ ]] || fail "the pull request must be a number, not '$pr'"
 
-# Prints owner/name of a GitHub URL in HTTPS or SSH form, or nothing.
+# Prints owner/name of a GitHub URL in HTTPS or SSH form, or nothing for
+# anything else: "owner/name.git" alone is a local path to git.
 github_repo() {
   local name
-  name="$(sed -E -e 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)##' -e 's#\.git$##' <<<"$1")"
+  [[ "$1" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)(.*)$ ]] || return 0
+  name="${BASH_REMATCH[2]%.git}"
   if [[ "$name" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
     printf '%s\n' "$name"
   fi
