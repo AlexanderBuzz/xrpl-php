@@ -60,9 +60,15 @@ github_repo() {
   fi
 }
 
-# The URL without the credentials an HTTPS URL may carry, for messages.
+# The URL for messages: the user part of a scheme://user@host URL may hold a
+# token and is masked, whatever the scheme and its case; only the "git" user
+# of SSH URLs stays readable.
 printable_url() {
-  sed -E 's#^(https?://)[^@/]+@#\1***@#' <<<"$1"
+  if [[ "$1" =~ ^([A-Za-z][A-Za-z0-9+.-]*://)([^@/]+)@(.*)$ ]] && [[ "${BASH_REMATCH[2]}" != git ]]; then
+    printf '%s***@%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[3]}"
+  else
+    printf '%s\n' "$1"
+  fi
 }
 
 lowercase() {
