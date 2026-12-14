@@ -50,10 +50,13 @@ run() {
 # Prints owner/name of a GitHub URL, or nothing for anything else:
 # "owner/name.git" alone is a local path to git. Accepted are HTTPS, with or
 # without credentials, SSH to github.com, and SSH to ssh.github.com on port
-# 443, which GitHub offers where port 22 is blocked.
+# 443, which GitHub offers where port 22 is blocked. Credentials may hold only
+# the characters RFC 3986 allows before the "@": git ends them at "/", "?" or
+# "#" and would contact the host written before that.
 github_repo() {
+  local userinfo="[A-Za-z0-9._~%!\$&'()*+,;=:-]+"
   local rest name
-  rest="$(sed -E -n 's#^(https://[^@/]+@github\.com/|https://github\.com/|git@github\.com:|ssh://git@github\.com/|ssh://git@ssh\.github\.com:443/)##p' <<<"$1")"
+  rest="$(sed -E -n "s#^(https://(${userinfo}@)?github\.com/|git@github\.com:|ssh://git@github\.com/|ssh://git@ssh\.github\.com:443/)##p" <<<"$1")"
   name="${rest%.git}"
   if [[ "$name" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
     printf '%s\n' "$name"
@@ -61,11 +64,19 @@ github_repo() {
 }
 
 # The URL for messages: the user part of a scheme://user@host URL may hold a
-# token and is masked, whatever the scheme and its case; only the "git" user
-# of SSH URLs stays readable.
+# token and is masked up to the last "@" before the path, whatever the scheme
+# and its case; only the "git" user of SSH URLs stays readable.
 printable_url() {
-  if [[ "$1" =~ ^([A-Za-z][A-Za-z0-9+.-]*://)([^@/]+)@(.*)$ ]] && [[ "${BASH_REMATCH[2]}" != git ]]; then
-    printf '%s***@%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[3]}"
+  local scheme authority rest
+  if [[ "$1" =~ ^([A-Za-z][A-Za-z0-9+.-]*://)([^/?#]*)(.*)$ ]]; then
+    scheme="${BASH_REMATCH[1]}"
+    authority="${BASH_REMATCH[2]}"
+    rest="${BASH_REMATCH[3]}"
+    if [[ "$authority" == *@* ]] \
+      && ! [[ "$(lowercase "$scheme")" == ssh:// && "${authority%@*}" == git ]]; then
+      authority="***@${authority##*@}"
+    fi
+    printf '%s%s%s\n' "$scheme" "$authority" "$rest"
   else
     printf '%s\n' "$1"
   fi
