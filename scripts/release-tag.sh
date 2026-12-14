@@ -47,14 +47,38 @@ run() {
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "the version must be MAJOR.MINOR.PATCH, not '$version'"
 [[ "$pr" =~ ^[0-9]+$ ]] || fail "the pull request must be a number, not '$pr'"
 
-# Prints owner/name of a GitHub URL in HTTPS or SSH form, or nothing for
-# anything else: "owner/name.git" alone is a local path to git.
+# Prints owner/name of a GitHub URL, or nothing for anything else:
+# "owner/name.git" alone is a local path to git. Accepted are HTTPS, with or
+# without credentials, SSH to github.com, and SSH to ssh.github.com on port
+# 443, which GitHub offers where port 22 is blocked. Credentials may hold only
+# the characters RFC 3986 allows before the "@": git ends them at "/", "?" or
+# "#" and would contact the host written before that.
 github_repo() {
-  local name
-  [[ "$1" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)(.*)$ ]] || return 0
-  name="${BASH_REMATCH[2]%.git}"
+  local userinfo="[A-Za-z0-9._~%!\$&'()*+,;=:-]+"
+  local rest name
+  rest="$(sed -E -n "s#^(https://(${userinfo}@)?github\.com/|git@github\.com:|ssh://git@github\.com/|ssh://git@ssh\.github\.com:443/)##p" <<<"$1")"
+  name="${rest%.git}"
   if [[ "$name" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
     printf '%s\n' "$name"
+  fi
+}
+
+# The URL for messages: the user part of a scheme://user@host URL may hold a
+# token and is masked up to the last "@" before the path, whatever the scheme
+# and its case; only the "git" user of SSH URLs stays readable.
+printable_url() {
+  local scheme authority rest
+  if [[ "$1" =~ ^([A-Za-z][A-Za-z0-9+.-]*://)([^/?#]*)(.*)$ ]]; then
+    scheme="${BASH_REMATCH[1]}"
+    authority="${BASH_REMATCH[2]}"
+    rest="${BASH_REMATCH[3]}"
+    if [[ "$authority" == *@* ]] \
+      && ! [[ "$(lowercase "$scheme")" == ssh:// && "${authority%@*}" == git ]]; then
+      authority="***@${authority##*@}"
+    fi
+    printf '%s%s%s\n' "$scheme" "$authority" "$rest"
+  else
+    printf '%s\n' "$1"
   fi
 }
 
@@ -67,14 +91,14 @@ cd "$(git rev-parse --show-toplevel)"
 # the checks, the tag push and the release all go to the same repository.
 origin_url="$(git remote get-url origin)"
 repo="$(github_repo "$origin_url")"
-[[ -n "$repo" ]] || fail "origin ($origin_url) is not a GitHub repository"
+[[ -n "$repo" ]] || fail "origin ($(printable_url "$origin_url")) is not a GitHub repository"
 # git pushes to every push URL of origin, remote.origin.pushurl and
 # url.<base>.pushInsteadOf included. A tag pushed anywhere else than the
 # repository checked here never reaches the release.
 push_urls="$(git remote get-url --push --all origin)"
 while IFS= read -r push_url; do
   [[ "$(lowercase "$(github_repo "$push_url")")" == "$(lowercase "$repo")" ]] \
-    || fail "origin pushes to $push_url, not to $repo, which it fetches from"
+    || fail "origin pushes to $(printable_url "$push_url"), not to $repo, which it fetches from"
 done <<<"$push_urls"
 notes="release-notes-${version}.md"
 [[ -f "$notes" ]] || fail "$notes is missing; the release skill writes it"
