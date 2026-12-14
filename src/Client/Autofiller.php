@@ -268,7 +268,12 @@ class Autofiller
             throw new Exception($accountInfoResponse->getError());
         }
 
-        $tx['Sequence'] = $accountInfoResponse->getResult()['account_data']['Sequence'];
+        $sequence = $accountInfoResponse->getResult()['account_data']['Sequence'] ?? null;
+        if (!is_int($sequence)) {
+            throw new Exception('Could not read account_data.Sequence from account_info');
+        }
+
+        $tx['Sequence'] = $sequence;
     }
 
     /**
@@ -616,7 +621,12 @@ class Autofiller
             throw new Exception('account_objects: ' . $accountObjectsResponse->getError());
         }
 
-        $blockers = $accountObjectsResponse->getResult()['account_objects'] ?? [];
+        // Without the list nothing says the account is free of blockers, and
+        // a blocked AccountDelete still burns its fee, the owner reserve.
+        $blockers = $accountObjectsResponse->getResult()['account_objects'] ?? null;
+        if (!is_array($blockers)) {
+            throw new Exception('Could not read account_objects from account_objects');
+        }
 
         if (count($blockers) > 0) {
             throw new Exception("Account {$tx['Account']} cannot be deleted; there are Escrows, PayChannels, RippleStates, or Checks associated with the account.");

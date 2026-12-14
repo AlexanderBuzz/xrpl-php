@@ -88,6 +88,11 @@ class FeeCalculator
             throw new Exception('server_info: ' . $response->getError());
         }
 
-        return $response->getResult()['info'];
+        $info = $response->getResult()['info'] ?? null;
+        if (!is_array($info)) {
+            throw new Exception('Could not read info from server_info');
+        }
+
+        return $info;
     }
 }

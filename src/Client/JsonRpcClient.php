@@ -258,7 +258,7 @@ class JsonRpcClient
      * The index of the latest validated ledger.
      *
      * @return int
-     * @throws Exception when the node answers with an error
+     * @throws Exception when the node answers with an error or without ledger_index
      */
     public function getLedgerIndex(): int
     {
@@ -269,7 +269,12 @@ class JsonRpcClient
             throw new Exception('ledger: ' . $ledgerResponse->getError());
         }
 
-        return $ledgerResponse->getResult()['ledger_index'];
+        $ledgerIndex = $ledgerResponse->getResult()['ledger_index'] ?? null;
+        if (!is_int($ledgerIndex)) {
+            throw new Exception('Could not read ledger_index from ledger');
+        }
+
+        return $ledgerIndex;
     }
 
     /**

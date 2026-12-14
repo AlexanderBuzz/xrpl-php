@@ -54,7 +54,19 @@ final class FeeCalculationTest extends TestCase
 
     protected function setUp(): void
     {
-        self::$server->setDefaultResponse(new RpcMethodResponse([
+        self::$server->setDefaultResponse(new RpcMethodResponse(self::results()));
+
+        $this->client = new JsonRpcClient(self::$server->getServerRoot());
+    }
+
+    /**
+     * What a synced node answers to each request of the autofill.
+     *
+     * @return array<string, array>
+     */
+    private static function results(): array
+    {
+        return [
             'server_info' => [
                 'info' => [
                     'validated_ledger' => ['base_fee_xrp' => self::BASE_FEE_XRP],
@@ -69,9 +81,7 @@ final class FeeCalculationTest extends TestCase
             ],
             'ledger' => ['ledger_index' => self::LEDGER_INDEX],
             'account_objects' => ['account_objects' => []],
-        ]));
-
-        $this->client = new JsonRpcClient(self::$server->getServerRoot());
+        ];
     }
 
     /**
@@ -369,23 +379,47 @@ final class FeeCalculationTest extends TestCase
     #[DataProvider('failingRequests')]
     public function testANodeErrorIsAnException(string $method, array $tx): void
     {
-        $results = [
-            'server_info' => [
-                'info' => [
-                    'validated_ledger' => ['base_fee_xrp' => self::BASE_FEE_XRP],
-                    'load_factor' => 1,
-                ],
-            ],
-            'server_state' => ['state' => ['validated_ledger' => ['reserve_inc' => self::RESERVE_INC]]],
-            'account_info' => ['account_data' => ['Sequence' => self::SEQUENCE]],
-            'ledger' => ['ledger_index' => self::LEDGER_INDEX],
-            'account_objects' => ['account_objects' => []],
-        ];
+        $results = self::results();
         $results[$method] = ['error' => 'noNetwork', 'error_code' => 17, 'error_message' => 'Not synced to the network.'];
         self::$server->setDefaultResponse(new RpcMethodResponse($results));
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage($method . ': noNetwork');
+
+        $this->client->autofill($tx + ['Account' => self::ACCOUNT]);
+    }
+
+    /**
+     * A node that reports success but leaves out a field the autofill reads
+     * gets an Exception naming the field. Before, info and ledger_index raised
+     * a TypeError, a missing Sequence was set as null, and a missing
+     * account_objects list let an AccountDelete through that the ledger would
+     * reject while still burning its fee.
+     *
+     * @return array<string, array{string, array, array, string}>
+     */
+    public static function missingFields(): array
+    {
+        $accountDelete = ['TransactionType' => 'AccountDelete', 'Destination' => self::DESTINATION];
+        $payment = ['TransactionType' => 'Payment', 'Destination' => self::DESTINATION, 'Amount' => '1000'];
+
+        return [
+            'info' => ['server_info', [], $payment, 'Could not read info from server_info'],
+            'ledger_index' => ['ledger', [], $payment, 'Could not read ledger_index from ledger'],
+            'Sequence' => ['account_info', ['account_data' => []], $payment, 'Could not read account_data.Sequence from account_info'],
+            'account_objects' => ['account_objects', [], $accountDelete, 'Could not read account_objects from account_objects'],
+        ];
+    }
+
+    #[DataProvider('missingFields')]
+    public function testAMissingFieldIsAnException(string $method, array $result, array $tx, string $message): void
+    {
+        $results = self::results();
+        $results[$method] = $result;
+        self::$server->setDefaultResponse(new RpcMethodResponse($results));
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage($message);
 
         $this->client->autofill($tx + ['Account' => self::ACCOUNT]);
     }
