@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `autofill()` and `getLedgerIndex()` throw an `Exception` when the node reports success without `info`, `ledger_index`, `account_data.Sequence` or `account_objects`.
 
+### Security
+- `guzzlehttp/guzzle` is required at `^7.17.4 || ^8.6.4`; older releases carry open advisories.
+
 ## [4.3.0] - 2026-12-11
 
 ### Changed
