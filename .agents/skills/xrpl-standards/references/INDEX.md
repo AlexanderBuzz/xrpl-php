@@ -24,7 +24,7 @@
 | 61 | CrossCurrency NFTokenAcceptOffer | Stagnant | `references/tokens/xls-0061.md` |
 | 87 | Token Pre-Authorization | Stagnant | `references/tokens/xls-0087.md` |
 | 89 | Multi-Purpose Token Metadata Schema | Final | `references/tokens/xls-0089.md` |
-| 90 | Permissioned Domains for MPTs | Draft | `references/tokens/xls-0090.md` |
+| 90 | Permissioned Domains for MPTs | Final | `references/tokens/xls-0090.md` |
 | 94 | Dynamic Multi-Purpose Tokens | Final | `references/tokens/xls-0094.md` |
 | 96 | Confidential Transfers for Multi-Purpose Tokens | Final | `references/tokens/xls-0096.md` |
 | 99 | ElGamal Key Rotation for Confidential MPTs | Draft | `references/tokens/xls-0099.md` |
@@ -35,9 +35,9 @@
 | 30 | Automated Market Maker on XRPL | Final | `references/defi/xls-0030.md` |
 | 60 | Default AutoBridge | Stagnant | `references/defi/xls-0060.md` |
 | 62 | Options | Stagnant | `references/defi/xls-0062.md` |
-| 65 | Single Asset Tokenized Vault | Draft | `references/defi/xls-0065.md` |
-| 66 | Lending Protocol | Draft | `references/defi/xls-0066.md` |
-| 73 | AMMClawback | Draft | `references/defi/xls-0073.md` |
+| 65 | Single Asset Tokenized Vault | Final | `references/defi/xls-0065.md` |
+| 66 | Lending Protocol | Final | `references/defi/xls-0066.md` |
+| 73 | AMMClawback | Final | `references/defi/xls-0073.md` |
 | 81 | Permissioned DEXes | Final | `references/defi/xls-0081.md` |
 | 82 | MPT Integration into DEX | Draft | `references/defi/xls-0082.md` |
 | 98 | Standard Metadata for Vaults | Draft | `references/defi/xls-0098.md` |
@@ -46,7 +46,7 @@
 | XLS | Title | Status | File |
 | ----- | ------- | -------- | ------ |
 | 34 | Token-Enabled Escrows and Payment Channels | Withdrawn | `references/payments/xls-0034.md` |
-| 55 | Remit | Final | `references/payments/xls-0055.md` |
+| 55 | Remit | Draft | `references/payments/xls-0055.md` |
 | 56 | Atomic/Batch Transactions | Final | `references/payments/xls-0056.md` |
 | 67 | Charge | Stagnant | `references/payments/xls-0067.md` |
 | 76 | Min Incoming Amount | Deprecated | `references/payments/xls-0076.md` |
@@ -60,7 +60,7 @@
 | 23 | Lite Accounts | Stagnant | `references/accounts/xls-0023.md` |
 | 39 | Clawback Support | Final | `references/accounts/xls-0039.md` |
 | 49 | Multiple Signer Lists | Draft | `references/accounts/xls-0049.md` |
-| 64 | Pseudo-Account | Draft | `references/accounts/xls-0064.md` |
+| 64 | Pseudo-Account | Final | `references/accounts/xls-0064.md` |
 | 68 | Sponsored Fees and Reserves | Final | `references/accounts/xls-0068.md` |
 | 71 | Initial Owner Reserve Exemption | Stagnant | `references/accounts/xls-0071.md` |
 | 74 | Account Permissions | Final | `references/accounts/xls-0074.md` |
@@ -79,7 +79,7 @@
 ## cross-chain
 | XLS | Title | Status | File |
 | ----- | ------- | -------- | ------ |
-| 38 | Cross-Chain Bridge | Final | `references/cross-chain/xls-0038.md` |
+| 38 | Cross-Chain Bridge | Deprecated | `references/cross-chain/xls-0038.md` |
 | 41 | XRPL Proof of Payment Standard (XPOP) | Final | `references/cross-chain/xls-0041.md` |
 
 ## smart-contracts
@@ -100,7 +100,7 @@
 | 12 | Secret Numbers | Final | `references/core/xls-0012.md` |
 | 13 | Tickets & Ticket Batching | Final | `references/core/xls-0013.md` |
 | 15 | Concise Transaction Identifier | Withdrawn | `references/core/xls-0015.md` |
-| 17 | XFL Developer-friendly representation of XRPL balances | Final | `references/core/xls-0017.md` |
+| 17 | XFL Developer-friendly representation of XRPL balances | Draft | `references/core/xls-0017.md` |
 | 18 | Standard For Bootstrapping XRPLD Networks | Stagnant | `references/core/xls-0018.md` |
 | 21 | 21: Allocating Asset Code Prefixes | Stagnant | `references/core/xls-0021.md` |
 | 22 | rippled API Versioning | Final | `references/core/xls-0022.md` |
@@ -110,7 +110,7 @@
 | 45 | Prepublish Validator Lists | Final | `references/core/xls-0045.md` |
 | 50 | Aiming for a healthy distribution of (validator) infrastructure | Final | `references/core/xls-0050.md` |
 | 69 | Simulating Transaction Execution | Final | `references/core/xls-0069.md` |
-| 95 | Rename ripple(d) to xrpl(d) | Draft | `references/core/xls-0095.md` |
+| 95 | Rename ripple(d) to xrpl(d) | Final | `references/core/xls-0095.md` |
 | 97 | Formats, Fields and Flags | Final | `references/core/xls-0097.md` |
 
 ## ecosystem
